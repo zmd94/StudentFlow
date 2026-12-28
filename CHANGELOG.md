@@ -11,6 +11,7 @@ The project is currently in its planning and foundation stage.
 - Added the initial project overview and documentation structure.
 - Defined Firefox for Android as the first implementation target.
 - Recorded Chrome Desktop as a later platform target.
+- Confirmed `https://moeisins.moe.gov.my` as the initial target origin and documented strict origin allowlisting.
 
 ### Planned
 - Excel import.
