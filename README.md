@@ -4,6 +4,12 @@ StudentFlow is a browser extension project for automating student record searche
 
 The first development target is **Firefox for Android**. Chrome Desktop support is planned as a later phase, using the same shared core wherever browser APIs permit.
 
+## Initial target website
+
+- **MOEIS:** https://moeisins.moe.gov.my
+- **Allowed origin:** `https://moeisins.moe.gov.my`
+- Initial host access is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
+
 ## Planned capabilities
 
 - Import student records from Excel files.
@@ -19,7 +25,7 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 
 **Status: Planning and foundation**
 
-The repository currently contains project documentation and architecture plans. Website-specific selectors, action sequences, and automation code will be defined only after the target website and workflow are understood.
+The repository currently contains project documentation and architecture plans. The MOEIS target origin has been identified, but exact page paths, selectors, and authorized action sequences have not yet been verified. Automation code has not started.
 
 ## Platform roadmap
 
@@ -41,4 +47,4 @@ The extension must not bypass authentication, CAPTCHA, access controls, or websi
 
 ## License
 
-A license has not yet been selected. Until one is added, all rights are reserved by the repository owner.
+A license has not been selected. Until one is added, all rights are reserved by the repository owner.
