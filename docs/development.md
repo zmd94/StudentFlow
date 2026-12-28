@@ -43,7 +43,7 @@ src/
   shared/
     messages.js
     constants.js
-`
+```
 
 Later, Chrome-specific manifest and adapter files can be added without changing the shared core.
 
