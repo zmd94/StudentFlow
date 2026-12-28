@@ -5,15 +5,16 @@
 - [x] Create the GitHub repository.
 - [x] Add project overview.
 - [x] Record initial architecture and development principles.
-- [ ] Identify the target website and authorized URL patterns.
-- [ ] Document the real search and action workflow.
+- [x] Identify the initial target origin: `https://moeisins.moe.gov.my`.
+- [ ] Confirm the exact MOEIS page paths and any required cross-origin navigation.
+- [ ] Document the real search and authorized action workflow.
 - [ ] Select the minimum supported Firefox Android version.
 - [ ] Verify Firefox Android WebExtensions API and manifest support.
 
 ## Phase 1 — Firefox Android foundation
 
 - [ ] Create the Firefox extension manifest and browser adapter.
-- [ ] Add URL allowlisting and page detection.
+- [ ] Add strict allowlisting for the confirmed MOEIS origin.
 - [ ] Build the responsive floating panel.
 - [ ] Implement drag, minimize, restore, and viewport constraints.
 - [ ] Add panel states and basic messaging.
@@ -28,6 +29,7 @@
 
 ## Phase 3 — Search and matching
 
+- [ ] Inspect the approved MOEIS search page and identify stable selectors.
 - [ ] Implement target-page search interaction.
 - [ ] Verify exact IC matches.
 - [ ] Handle exact-name matches only under an approved rule.
@@ -65,4 +67,4 @@
 
 ## Current status
 
-The repository foundation and planning documents have been added. Implementation has not started. The next dependency is identifying the target website and its exact authorized workflow.
+The repository foundation and planning documents have been added. The initial target origin is confirmed as `https://moeisins.moe.gov.my`. Implementation has not started. The next dependency is confirming the exact page and authorized workflow within MOEIS.
