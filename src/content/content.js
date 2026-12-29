@@ -26,7 +26,7 @@
     ".details{display:none;margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}.details.visible{display:block}",
     ".details strong{display:block;margin-bottom:5px}.details pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,monospace;color:#334155}",
     ".mini{display:none;width:52px;height:52px;padding:0;border-radius:50%;background:#173b72;color:#fff;box-shadow:0 5px 18px rgba(15,23,42,.3);font-size:13px;font-weight:700}",
-    ".hidden .panel{display:none}.hidden .mini{display:block}.foot{margin-top:10px;color:#64748b;font-size:10px;text-align:center}",
+    ":host(.hidden) .panel{display:none}:host(.hidden) .mini{display:block}.foot{margin-top:10px;color:#64748b;font-size:10px;text-align:center}",
     "</style>",
     '<section class="panel" aria-label="StudentFlow">',
     '<div class="header" id="drag-handle"><span>STUDENTFLOW <span class="version">v0.1.0</span></span><span aria-hidden="true">⠿</span></div>',
