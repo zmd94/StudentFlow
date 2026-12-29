@@ -3,28 +3,26 @@
 ## Phase 0 — Project foundation
 
 - [x] Create the GitHub repository and initial documentation.
-- [x] Identify the initial target origin: `https://moeisins.moe.gov.my`.
+- [x] Identify the initial target origin: \`https://moeisins.moe.gov.my\`.
 - [x] Define the MOEIS staging workflow and manual final-submit rule.
 - [x] Confirm that checked rows and selected class dropdown values persist after clearing the search field.
 - [x] Define that the TETAPAN MURID modal must remain open; automation must not press KEMBALI or the modal close X.
-- [x] Add the reusable Element Picker module and documentation.
-- [x] Record Firefox for Android 162.0.2 on Android 16 as the initial test environment.
-- [x] Add the initial Firefox Android Manifest V2 package, MOEIS-only content script, floating panel, and picker integration.
-- [x] Set the prototype Android minimum to 162.0 for compatibility linting against the current test device.
-- [ ] Revisit the minimum supported Firefox Android version before public release.
+- [x] Add the reusable Element Picker module and floating panel prototype.
+- [x] Preserve the initial Firefox Android Manifest V2 prototype separately.
 
-## Phase 1 — Firefox Android foundation and validation
+## Phase 1 — Chrome Desktop foundation (active)
 
-- [x] Create the initial Firefox Android Manifest V2 package.
-- [x] Restrict content-script matching to the exact MOEIS HTTPS origin.
-- [x] Build the initial Shadow DOM floating panel.
-- [x] Implement drag, minimize, and restore controls.
-- [x] Connect Element Picker to the floating panel.
-- [ ] Run `web-ext lint` and resolve compatibility findings.
-- [ ] Test panel visibility and interaction on Firefox for Android 162.0.2 / Android 16.
-- [ ] Test picking a textbox, button, checkbox, and dropdown on MOEIS.
+- [x] Switch the root manifest to Chrome Manifest V3.
+- [x] Restrict content-script matching and host access to the exact MOEIS HTTPS origin.
+- [x] Reuse the shared Element Picker and floating panel content scripts.
+- [x] Add Chrome Desktop installation and test instructions.
+- [ ] Load the unpacked extension in Chrome Desktop.
+- [ ] Verify that the extension loads without manifest or runtime errors.
+- [ ] Verify the floating panel appears only on the approved MOEIS origin.
+- [ ] Test panel drag, minimize, and restore.
+- [ ] Test Element Picker on a textbox, button, checkbox, and dropdown without activating or changing the selected control.
+- [ ] Test responsive and desktop MOEIS layouts, if both are available.
 - [ ] Validate selector stability and table-row context on the live MOEIS page.
-- [ ] Check panel layout at different Android screen sizes and orientations.
 
 ## Phase 2 — Excel and student queue
 
@@ -48,7 +46,7 @@
 
 - [ ] Tick only the checkbox in the verified matching row.
 - [ ] Set only that row's class dropdown to the target class.
-- [x] Confirm that staged checkbox and dropdown values persist after clearing the search field.
+- [x] Record that staged checkbox and dropdown values persist after clearing the search field, based on the user's test.
 - [ ] Verify checkbox and dropdown values after each change.
 - [ ] Accumulate all staged student rows in the MOEIS page.
 - [ ] Protect the TETAPAN MURID modal from accidental KEMBALI or modal-close X activation.
@@ -62,20 +60,19 @@
 - [ ] Read worksheet data into the shared record format.
 - [ ] Handle expired authorization and API errors.
 
-## Phase 6 — Firefox Android testing and release
+## Phase 6 — Firefox Android (paused)
 
-- [ ] Test on supported Android devices and Firefox versions.
-- [ ] Test touch, scrolling, viewport changes, and page navigation.
+- [x] Preserve the initial Firefox Android Manifest V2 prototype manifest.
+- [ ] Resume Firefox Android compatibility work after the Chrome Desktop workflow is stable.
+- [ ] Validate the extension on Firefox for Android 162.0.2 / Android 16.
+- [ ] Revisit the minimum supported Firefox Android version before release.
+
+## Phase 7 — Release preparation
+
 - [ ] Review permissions and privacy behavior.
-- [ ] Prepare release documentation and Firefox Add-ons submission.
-
-## Phase 7 — Chrome Desktop
-
-- [ ] Add Chrome manifest and browser adapter.
-- [ ] Reuse shared core modules.
-- [ ] Test floating panel and workflows on Chrome Desktop.
-- [ ] Prepare Chrome Web Store release.
+- [ ] Prepare Chrome Web Store release documentation.
+- [ ] Prepare Firefox Add-ons release documentation if/when Firefox development resumes.
 
 ## Current status
 
-The Firefox Android starter prototype is committed to GitHub. The manifest is valid JSON and targets only the approved MOEIS origin. The package includes the floating panel and Element Picker integration. No `web-ext lint` or on-device test has yet been run; those are the next validation steps.
+Chrome Desktop is the active target. The root manifest is Manifest V3 and references the existing shared content scripts, with host access restricted to the approved MOEIS HTTPS origin. The Firefox Android Manifest V2 prototype is preserved separately. The Chrome package has not yet been loaded or tested in Chrome; that is the immediate next task.
