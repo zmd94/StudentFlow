@@ -78,7 +78,7 @@ Element Picker must not infer that a visually nearby control belongs to the inte
 
 Shared business logic should remain independent of browser-specific APIs. A small adapter layer will provide the required browser functions.
 
-Firefox for Android is the first target. The exact manifest version, background execution model, permissions, and supported APIs must be verified against the minimum Firefox Android version selected for release. Do not assume that Chrome Manifest V3 service-worker behavior maps directly to Firefox Android.
+Firefox for Android is the first target. Mozilla's current Android extension guidance recommends Manifest V2 for Android-targeted extensions because Android does not have full Manifest V3 feature parity, including lack of background service-worker support; event pages are the alternative for MV3 background execution. Therefore, the initial Android package direction is Firefox-compatible Manifest V2, subject to implementation testing. Use `web-ext lint` with explicit `browser_specific_settings.gecko` and `gecko_android` compatibility declarations to check manifest keys, permissions, and API support. Do not declare 162.0.2 as the minimum supported version merely because it is the current test device. The exact minimum version and required APIs must be verified before release. Do not assume that Chrome Manifest V3 service-worker behavior maps directly to Firefox Android.
 
 Chrome Desktop support will be implemented later with its own manifest and adapter where necessary.
 
