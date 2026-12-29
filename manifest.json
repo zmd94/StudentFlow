@@ -17,5 +17,15 @@
       ],
       "run_at": "document_idle"
     }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/fonts/Inter[opsz,wght].ttf"
+      ],
+      "matches": [
+        "https://moeisins.moe.gov.my/*"
+      ]
+    }
   ]
 }
