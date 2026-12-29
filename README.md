@@ -10,6 +10,14 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 - **Allowed origin:** `https://moeisins.moe.gov.my`
 - Initial host access is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
 
+## Initial Android test environment
+
+- Firefox for Android **162.0.2**.
+- Android **16**.
+- GeckoView **162.0.2**.
+
+This is the first test environment, not yet the minimum supported version for release.
+
 ## Planned capabilities
 
 - Import student records from Excel files.
@@ -30,7 +38,7 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 
 The first reusable Element Picker module has been added at `src/content/element-picker.js`, with integration notes and a manual test plan in `docs/element-picker.md`. It can identify page elements, collect selector candidates and table-row context, and intercept the selection click so the inspected control is not activated.
 
-The picker is not yet connected to a floating panel or an installable Firefox Android manifest. It has not yet been tested in Firefox Android or against the live MOEIS DOM.
+The picker is not yet connected to a floating panel or an installable Firefox Android manifest. It has not yet been tested in Firefox Android or against the live MOEIS DOM. Mozilla's current Firefox for Android guidance recommends Manifest V2 for Android-targeted extensions due to Manifest V3 feature gaps; this is the initial package direction pending validation.
 
 ## Platform roadmap
 
