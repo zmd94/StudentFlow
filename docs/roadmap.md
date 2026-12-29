@@ -9,6 +9,7 @@
 - [x] Define the intended MOEIS workflow: search, select checkbox, set class dropdown, clear search, and leave final submission to the user.
 - [x] Confirm from user testing that checked rows and selected class dropdown values persist after clearing the search field, including use of its X clear icon.
 - [x] Define that the TETAPAN MURID modal must remain open; automation must not press KEMBALI or the modal close X.
+- [x] Add the first reusable Element Picker source module and its documentation.
 - [ ] Confirm the exact MOEIS page paths and any required cross-origin navigation.
 - [ ] Select the minimum supported Firefox Android version.
 - [ ] Verify Firefox Android WebExtensions API and manifest support.
@@ -19,9 +20,10 @@
 - [ ] Add strict allowlisting for the confirmed MOEIS origin.
 - [ ] Build the responsive floating panel.
 - [ ] Implement drag, minimize, restore, and viewport constraints.
-- [ ] Add panel states and basic messaging.
-- [ ] Implement the Element Picker for textboxes, buttons, checkboxes, dropdowns, and links.
-- [ ] Validate selectors and row scoping before saving an element configuration.
+- [ ] Connect Element Picker to the floating panel.
+- [ ] Manually test picker behavior for textboxes, buttons, checkboxes, dropdowns, and links.
+- [ ] Validate selectors and row scoping against the live MOEIS page.
+- [ ] Test touch selection on the minimum supported Firefox Android version.
 
 ## Phase 2 — Excel and student queue
 
@@ -75,4 +77,4 @@
 
 ## Current status
 
-The MOEIS staging behavior after clearing the search field has been confirmed by the user. The modal must stay open throughout processing, and the final **Tetapan Kelas** action remains manual. Implementation has not started; remaining discovery includes exact page paths, DOM selectors, and Firefox Android compatibility.
+The first reusable Element Picker source module and its documentation have been added. It is not yet integrated with the floating panel or Firefox Android extension package, and has not yet been tested on Firefox Android or the live MOEIS page. The user-confirmed MOEIS staging behavior and manual final-submit rule remain part of the design.
