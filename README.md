@@ -1,6 +1,6 @@
 # StudentFlow
 
-StudentFlow is a browser extension project for automating student record searches and predefined multi-step workflows on explicitly allowed websites.
+StudentFlow is a browser extension project for preparing student class assignments through a guided, multi-step workflow on an explicitly allowed website.
 
 The first development target is **Firefox for Android**. Chrome Desktop support is planned as a later phase, using the same shared core wherever browser APIs permit.
 
@@ -14,18 +14,21 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 
 - Import student records from Excel files.
 - Read records from Google Sheets with user-authorized access.
-- Search by student identity number (IC) or full name.
-- Verify search results before acting on a record.
-- Execute configurable, ordered actions on the target website.
-- Display a movable floating panel with minimize/restore controls.
-- Track progress and report successful, missing, ambiguous, and failed records.
-- Restrict operation to explicitly configured website URL patterns.
+- Search by student IC number, with full-name fallback when no IC match is found.
+- Use an Element Picker to identify textboxes, checkboxes, dropdowns, and other page controls.
+- Verify the student row before selecting it.
+- Tick the matching student's checkbox and set the requested class dropdown.
+- Clear the search and continue through the input list.
+- Display progress and report staged, missing, ambiguous, and failed records.
+- Provide a movable floating panel with minimize/restore controls.
+
+**Important:** StudentFlow only stages the selected student rows and class dropdown values. It does not click the final MOEIS **Tetapan Kelas** button. The user reviews the staged results and submits manually.
 
 ## Project status
 
 **Status: Planning and foundation**
 
-The repository currently contains project documentation and architecture plans. The MOEIS target origin has been identified, but exact page paths, selectors, and authorized action sequences have not yet been verified. Automation code has not started.
+The repository contains project documentation and architecture plans. The MOEIS target origin and intended staging workflow are documented, but live DOM selectors and the persistence of selected checkboxes/dropdowns after clearing search still need verification. Automation code has not started.
 
 ## Platform roadmap
 
@@ -43,7 +46,7 @@ The repository currently contains project documentation and architecture plans. 
 
 Student identity data is sensitive. The design prioritizes local processing where practical, minimal permissions, explicit website allowlisting, and clear user control. Google Sheets access will use an authorization flow rather than collecting a user's Google password.
 
-The extension must not bypass authentication, CAPTCHA, access controls, or website security protections. Actions that modify records must include appropriate verification and user confirmation.
+The extension must not bypass authentication, CAPTCHA, access controls, or website security protections. StudentFlow prepares the MOEIS form but leaves the final submission action to the user.
 
 ## License
 
