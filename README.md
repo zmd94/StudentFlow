@@ -2,21 +2,17 @@
 
 StudentFlow is a browser extension project for preparing student class assignments through a guided, multi-step workflow on an explicitly allowed website.
 
-The first development target is **Firefox for Android**. Chrome Desktop support is planned as a later phase, using the same shared core wherever browser APIs permit.
+## Current development priority
 
-## Initial target website
+**Chrome Desktop is now the active development and test target.** Firefox for Android development is paused and its initial Manifest V2 prototype is preserved under \`platforms/firefox-android/\` for later continuation.
+
+The root \`manifest.json\` is the Chrome Manifest V3 development manifest. The existing Element Picker and floating panel are shared content-script modules.
+
+## Target website
 
 - **MOEIS:** https://moeisins.moe.gov.my
-- **Allowed origin:** `https://moeisins.moe.gov.my`
-- Initial host access is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
-
-## Initial Android test environment
-
-- Firefox for Android **162.0.2**.
-- Android **16**.
-- GeckoView **162.0.2**.
-
-The prototype manifest currently sets Android `strict_min_version` to `162.0` so compatibility linting is evaluated against the user's test environment. This is a development baseline, not a final public release support policy.
+- **Allowed origin:** \`https://moeisins.moe.gov.my\`
+- The extension is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
 
 ## Planned capabilities
 
@@ -34,18 +30,22 @@ The prototype manifest currently sets Android `strict_min_version` to `162.0` so
 
 ## Project status
 
-**Status: Firefox Android starter prototype**
+**Status: Chrome Desktop starter prototype**
 
-The repository now contains a Manifest V2 package, an exact-origin MOEIS content script, a movable/minimizable Shadow DOM floating panel, and Element Picker integration. The prototype has not yet passed `web-ext lint` or been tested on the phone or against the live MOEIS DOM.
+The root package now uses Manifest V3 and loads the shared MOEIS content scripts only on the approved origin. The floating panel and Element Picker are present in the repository, but the Chrome package has not yet been loaded in Chrome or tested against the live MOEIS page.
 
 ## Repository guide
 
-- `docs/architecture.md` — system architecture and technical decisions.
-- `docs/development.md` — development workflow and conventions.
-- `docs/roadmap.md` — planned implementation phases.
-- `docs/element-picker.md` — Element Picker behavior and manual test plan.
-- `docs/firefox-android-starter.md` — package setup and Android installation/test instructions.
-- `CHANGELOG.md` — project change history.
+- \`manifest.json\` — Chrome Manifest V3 development package.
+- \`src/content/element-picker.js\` — shared Element Picker.
+- \`src/content/content.js\` — shared floating panel and picker integration.
+- \`platforms/firefox-android/manifest.json\` — preserved Firefox Android Manifest V2 prototype manifest.
+- \`docs/architecture.md\` — system architecture and technical decisions.
+- \`docs/development.md\` — development workflow and conventions.
+- \`docs/roadmap.md\` — implementation phases and current status.
+- \`docs/chrome-desktop-starter.md\` — Chrome installation and test instructions.
+- \`docs/firefox-android-starter.md\` — paused Firefox Android test instructions.
+- \`CHANGELOG.md\` — project change history.
 
 ## Privacy and safety
 
