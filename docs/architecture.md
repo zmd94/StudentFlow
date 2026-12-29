@@ -2,22 +2,20 @@
 
 ## 1. Purpose
 
-StudentFlow is a browser extension that reads a user-provided student list, searches for each student on an explicitly allowed website, verifies the result, and runs a predefined sequence of page actions.
+StudentFlow is a browser extension that reads a user-provided student list, searches for each student on an explicitly allowed website, verifies the result, and stages the requested selections for a user-confirmed operation.
 
 The first target is Firefox for Android. Chrome Desktop is a later target.
 
 ## 2. Confirmed target website
-
-The initial target website has been identified:
 
 - **Base URL:** https://moeisins.moe.gov.my
 - **Allowed origin:** https://moeisins.moe.gov.my
 - **Scheme:** HTTPS only.
 - **Host:** moeisins.moe.gov.my
 
-The initial allowlist must be restricted to this exact origin. Do not automatically include sibling domains, subdomains, alternate hosts, HTTP, or external identity-provider pages. If the workflow legitimately navigates to another host, assess and approve that host separately before adding the minimum required permission.
+The initial allowlist is restricted to this exact origin. Do not automatically include sibling domains, subdomains, alternate hosts, HTTP, or external identity-provider pages. If the workflow legitimately navigates to another host, assess and approve that host separately before adding the minimum required permission.
 
-The website could not be inspected through the available page-fetching facility. Therefore, no login behavior, page structure, selectors, search fields, or workflow steps are assumed or documented as verified.
+The supplied screenshots show a MOEIS modal titled **TETAPAN MURID**, with a search field labelled **Carian**, a student table, a checkbox on each row, a **PENETAPAN KELAS** dropdown on each row, and a final **Tetapan Kelas** button. These are user-provided visual references; the underlying DOM selectors and exact behavior still need to be inspected and verified in the live page.
 
 ## 3. High-level design
 
@@ -26,42 +24,54 @@ The implementation is divided into independent layers:
 1. **Data sources** — Excel files and Google Sheets.
 2. **Data manager** — validates and normalizes imported rows.
 3. **Queue manager** — processes one student record at a time and tracks progress.
-4. **Search and matching engine** — enters a search value and verifies the result.
-5. **Action engine** — performs an explicitly configured sequence of page interactions.
-6. **Floating panel** — movable, minimizable controls embedded in the allowed page.
-7. **Browser adapter** — isolates browser-specific APIs.
-8. **Report manager** — records outcomes without unnecessarily retaining identity data.
+4. **Search and matching engine** — searches by IC first, then full name if no IC match is found.
+5. **Element Picker** — lets the user identify the search field, row checkbox, class dropdown, and other required page elements by tapping/clicking them.
+6. **Staging engine** — checks the matched student's checkbox and chooses the requested class, but does not submit the final operation.
+7. **Floating panel** — movable, minimizable controls embedded in the allowed page.
+8. **Browser adapter** — isolates browser-specific APIs.
+9. **Report manager** — records staged, missing, ambiguous, and failed outcomes without unnecessarily retaining identity data.
 
-## 4. Conceptual flow
+## 4. Intended MOEIS workflow
 
-```text
-Excel / Google Sheets
-        |
-        v
-Data Manager -> Validation -> Queue Manager
-                                |
-                                v
-                         Search Engine
-                                |
-                                v
-                         Match Verification
-                                |
-                    +-----------+-----------+
-                    |                       |
-                 No match              Unique match
-                    |                       |
-                 Report                Action Engine
-                                            |
-                                            v
-                                      Result checks
-                                            |
-                                            v
-                                      Report Manager
-```
+The user prepares a data source containing at least:
 
-If no result is found, multiple possible matches are found, or the page state is unexpected, the workflow must stop for that record rather than guessing.
+- Student IC number.
+- Student full name.
+- Target class name.
 
-## 5. Browser and manifest strategy
+The user opens the MOEIS **TETAPAN MURID** interface and uses Element Picker to identify the search field, a row checkbox, and the class dropdown. The user also configures or confirms the search-clear interaction if it is not safely handled by the search field itself.
+
+When the user presses **MULA**, StudentFlow processes eligible records sequentially:
+
+1. Search using the student's IC number.
+2. If no exact IC match is found, clear the search and search using the student's full name.
+3. Verify that exactly one student row matches the source record. Do not act on ambiguous or uncertain results.
+4. Tick the checkbox belonging to that exact row.
+5. Set the class dropdown on that same row to the target class from the source data.
+6. Verify that the checkbox remains selected and the dropdown displays the requested class.
+7. Clear the search field and wait for the full table to return to its expected state.
+8. Continue with the next eligible student.
+
+**StudentFlow must not click the final MOEIS button labelled “Tetapan Kelas”.** Once all eligible records have been processed, the user reviews the selected rows and class values, then manually clicks that button to perform the final submission.
+
+The final button must not be included in the automated action sequence, even as an optional default action. Any future change to this policy requires a separate explicit product decision.
+
+## 5. Element Picker
+
+A single Element Picker is intended for all relevant page elements, including textboxes, buttons, row checkboxes, dropdowns, links, and other supported controls.
+
+- The user activates selection mode from the StudentFlow panel.
+- The user taps/clicks the desired element on the MOEIS page.
+- StudentFlow inspects the selected DOM element and gathers stable attributes and context.
+- StudentFlow proposes a selector and shows a preview for user confirmation.
+- The selector is tested against the live page and must resolve to the intended element uniquely where appropriate.
+- For repeated table controls, the configuration must describe how to scope the control to the uniquely matched student row; a generic selector that chooses the first checkbox or dropdown is unsafe.
+- Store semantic selector information where possible (stable id, name, label, accessible name, role, and row relationship) rather than screen coordinates.
+- Revalidate the selector and target row before every interaction.
+
+Element Picker must not infer that a visually nearby control belongs to the intended student without verifying the row context.
+
+## 6. Browser and manifest strategy
 
 Shared business logic should remain independent of browser-specific APIs. A small adapter layer will provide the required browser functions.
 
@@ -69,7 +79,7 @@ Firefox for Android is the first target. The exact manifest version, background 
 
 Chrome Desktop support will be implemented later with its own manifest and adapter where necessary.
 
-## 6. Website allowlisting
+## 7. Website allowlisting
 
 - Permit only the exact HTTPS origin `https://moeisins.moe.gov.my` initially.
 - Do not inject scripts into unrelated websites.
@@ -80,7 +90,7 @@ Chrome Desktop support will be implemented later with its own manifest and adapt
 - Treat redirects to other hosts as outside the allowlist unless separately reviewed and approved.
 - Do not attempt to bypass authentication, CAPTCHA, access controls, or other website security protections.
 
-## 7. Floating panel
+## 8. Floating panel
 
 The panel is injected by the content script only on an allowed MOEIS page.
 
@@ -96,12 +106,12 @@ Planned behavior:
 
 The panel must not obscure essential website controls. It must provide visible running, paused, stopped, and error states.
 
-## 8. Data sources
+## 9. Data sources
 
 ### Excel
 
 - Read supported workbook files locally in the browser.
-- Let the user choose the worksheet and map the IC and full-name columns.
+- Let the user choose the worksheet and map the IC, full-name, and target-class columns.
 - Treat identity numbers as text to preserve leading zeroes and formatting.
 - Validate required columns and report invalid rows.
 - Bundle and review the selected spreadsheet parser dependency; do not load executable libraries from an untrusted remote source at runtime.
@@ -115,54 +125,55 @@ The panel must not obscure essential website controls. It must provide visible r
 
 Both sources should produce the same internal record format.
 
-## 9. Record matching
+## 10. Record matching
 
 The internal record should preserve identity values as strings.
 
 Preferred matching order:
 
 1. Exact IC match, when an IC value is available.
-2. Exact full-name match only when the MOEIS workflow explicitly permits it.
-3. If more than one candidate matches, mark the record as ambiguous and stop.
+2. If no exact IC match is found, exact full-name match.
+3. If more than one candidate matches, mark the record as ambiguous and do not select a row.
 
-Name normalization may be used to help compare whitespace and letter casing, but it must not silently turn a fuzzy or partial match into permission to act.
+Name normalization may be used to help compare whitespace and letter casing, but it must not silently turn a fuzzy or partial match into permission to act. Where the full name is not unique, request manual review rather than selecting a likely candidate.
 
-## 10. Action engine
+## 11. Staging engine and final user action
 
-Actions must be declarative and limited to reviewed operations such as:
+Staging is deliberately separate from final submission.
 
-- Find an element using an approved selector.
-- Click an element.
-- Enter text into a field.
-- Wait for an element or a known page state.
-- Verify expected text or state.
+For each uniquely matched row, StudentFlow:
 
-Each step needs a timeout, a clear success condition, and an error outcome. Avoid fixed sleeps as the only synchronization mechanism.
+- Selects that row's checkbox.
+- Changes that row's **PENETAPAN KELAS** dropdown to the target class.
+- Verifies both values after the interaction.
+- Does not activate the final **Tetapan Kelas** button.
 
-The engine must stop when the expected element is missing, the page changes unexpectedly, or a verification fails. Destructive or record-changing actions require explicit user confirmation.
+After the queue finishes, the MOEIS page should show the accumulated checked rows and their selected class values. The user reviews this staged set and manually presses the final button.
 
-No MOEIS-specific action sequence or selector has been approved yet.
+The implementation must explicitly test whether checkbox selections and per-row dropdown changes survive clearing the search field, table redraws, pagination, and subsequent searches. The screenshots alone do not establish that MOEIS preserves these values. If the page resets or loses staged values, StudentFlow must stop and report the limitation rather than claim that the row is staged.
 
-## 11. Queue, interruption, and reporting
+## 12. Queue, interruption, and reporting
 
 The queue processes records sequentially by default. It must support pause and stop controls.
-
-Resume is permitted only when the extension can reliably determine the current record and page state. After a navigation or browser restart, require state revalidation before continuing; never blindly repeat a potentially completed action.
 
 Report statuses should distinguish at least:
 
 - Pending
-- Processing
-- Completed
+- Searching
+- Staged — match found, checkbox selected, and target class selected and verified
 - Not found
 - Ambiguous
 - Skipped
 - Failed
-- Needs confirmation
+- Needs review
+
+A staged record must not be searched again when the user presses MULA again within the same staging batch. The extension must preserve enough state to avoid duplicate staging within that batch.
+
+Do not treat “Staged” as “Submitted” or “Completed”: the final MOEIS button is user-operated. If the page is refreshed, the modal is closed, or the browser session is interrupted before the user submits, the extension must re-check the actual MOEIS state and ask the user to review uncertain records rather than blindly assuming the staging remains in place.
 
 Reports should avoid including full IC values unless the user explicitly needs them. Prefer masked identifiers.
 
-## 12. Privacy and security principles
+## 13. Privacy and security principles
 
 - Process Excel data locally where practical.
 - Minimize storage and retention of student identity data.
@@ -173,15 +184,14 @@ Reports should avoid including full IC values unless the user explicitly needs t
 - Keep a clear audit trail of workflow outcomes without exposing unnecessary personal data.
 - Use synthetic student data during development and never commit real student records, IC values, OAuth tokens, or credentials.
 
-## 13. Remaining decisions and dependencies
-
-The target origin is confirmed, but implementation details still require verification:
+## 14. Remaining decisions and dependencies
 
 - Exact MOEIS page paths and any legitimate cross-origin navigation.
 - Minimum supported Firefox Android version.
 - Manifest version and background execution model.
-- Search field and result selectors.
-- Exact ordered action sequence and expected result at each step.
-- Which steps change records and require confirmation.
+- Actual DOM selectors and row-scoping strategy identified using Element Picker.
+- Whether checkbox and dropdown staging survives search clearing and table redraws.
+- Exact search-clear behavior and result-loading signals.
+- How to verify that the user's final manual submission succeeded, if the user wants StudentFlow to track that.
 - Google OAuth application configuration.
 - Excel worksheet and column-mapping defaults.
