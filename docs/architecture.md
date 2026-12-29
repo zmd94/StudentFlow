@@ -49,12 +49,14 @@ When the user presses **MULA**, StudentFlow processes eligible records sequentia
 4. Tick the checkbox belonging to that exact row.
 5. Set the class dropdown on that same row to the target class from the source data.
 6. Verify that the checkbox remains selected and the dropdown displays the requested class.
-7. Clear the search field and wait for the full table to return to its expected state.
+7. Clear the search field. The user has confirmed that the checked state and selected class values remain in place after the search is cleared.
 8. Continue with the next eligible student.
 
 **StudentFlow must not click the final MOEIS button labelled “Tetapan Kelas”.** Once all eligible records have been processed, the user reviews the selected rows and class values, then manually clicks that button to perform the final submission.
 
 The final button must not be included in the automated action sequence, even as an optional default action. Any future change to this policy requires a separate explicit product decision.
+
+During automated processing, StudentFlow must keep the **TETAPAN MURID** modal open. It must not click the modal's **KEMBALI** control or its top-level **X** close control. The **X inside the Carian search field** is safe to use to clear the search text. These controls must be distinguished as separate elements in the Element Picker configuration.
 
 ## 5. Element Picker
 
@@ -68,6 +70,7 @@ A single Element Picker is intended for all relevant page elements, including te
 - For repeated table controls, the configuration must describe how to scope the control to the uniquely matched student row; a generic selector that chooses the first checkbox or dropdown is unsafe.
 - Store semantic selector information where possible (stable id, name, label, accessible name, role, and row relationship) rather than screen coordinates.
 - Revalidate the selector and target row before every interaction.
+- Clearly distinguish the search-field clear icon from the modal close icon and the **KEMBALI** control. The latter two are prohibited during the automated run.
 
 Element Picker must not infer that a visually nearby control belongs to the intended student without verifying the row context.
 
@@ -146,11 +149,15 @@ For each uniquely matched row, StudentFlow:
 - Selects that row's checkbox.
 - Changes that row's **PENETAPAN KELAS** dropdown to the target class.
 - Verifies both values after the interaction.
+- Clears the search using the search field's clear control or a verified input-clearing action.
+- Leaves previously staged checkbox and class selections intact, as confirmed by the user.
 - Does not activate the final **Tetapan Kelas** button.
 
-After the queue finishes, the MOEIS page should show the accumulated checked rows and their selected class values. The user reviews this staged set and manually presses the final button.
+The user has manually confirmed that checkbox selections and per-row dropdown values remain after clearing the search field, including when using the **X inside the search field**. This behavior is therefore treated as a confirmed MOEIS workflow property, based on the user's observation.
 
-The implementation must explicitly test whether checkbox selections and per-row dropdown changes survive clearing the search field, table redraws, pagination, and subsequent searches. The screenshots alone do not establish that MOEIS preserves these values. If the page resets or loses staged values, StudentFlow must stop and report the limitation rather than claim that the row is staged.
+The modal itself must remain open during the whole queue run. StudentFlow must not click **KEMBALI** or the modal's top-level **X**, because the user reports that these controls close the modal and discard the staged choices.
+
+After the queue finishes, the MOEIS page should show the accumulated checked rows and their selected class values. The user reviews this staged set and manually presses the final button.
 
 ## 12. Queue, interruption, and reporting
 
@@ -190,7 +197,6 @@ Reports should avoid including full IC values unless the user explicitly needs t
 - Minimum supported Firefox Android version.
 - Manifest version and background execution model.
 - Actual DOM selectors and row-scoping strategy identified using Element Picker.
-- Whether checkbox and dropdown staging survives search clearing and table redraws.
 - Exact search-clear behavior and result-loading signals.
 - How to verify that the user's final manual submission succeeded, if the user wants StudentFlow to track that.
 - Google OAuth application configuration.
