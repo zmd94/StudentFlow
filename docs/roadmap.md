@@ -16,7 +16,7 @@
 
 ## Phase 1 — Firefox Android foundation
 
-- [ ] Create the Firefox Android Manifest V2 package and browser adapter (subject to compatibility validation).
+- [x] Create the initial Firefox Android Manifest V2 package.\n- [ ] Add a browser adapter if/when extension APIs are needed.
 - [ ] Add strict allowlisting for the confirmed MOEIS origin.
 - [ ] Build the responsive floating panel.
 - [ ] Implement drag, minimize, restore, and viewport constraints.
@@ -77,4 +77,4 @@
 
 ## Current status
 
-The first reusable Element Picker source module and its documentation have been added. The initial test environment is Firefox for Android 162.0.2 on Android 16. Mozilla's current Android extension guidance recommends Manifest V2 because Android does not support all Manifest V3 features, including background service workers. The Android package direction is therefore Manifest V2, subject to `web-ext lint` and on-device verification. The extension has not yet been packaged or tested on the device or live MOEIS page. The user-confirmed MOEIS staging behavior and manual final-submit rule remain part of the design.
+The initial Firefox Android package is now in the repository: Manifest V2, exact MOEIS origin restriction, content script, Shadow DOM floating panel, and Element Picker integration. It has not yet been linted or tested on the user's Firefox 162.0.2 / Android 16 device. The user-confirmed MOEIS staging behavior and manual final-submit rule remain part of the design.
