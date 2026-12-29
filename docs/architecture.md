@@ -4,7 +4,7 @@
 
 StudentFlow is a browser extension that reads a user-provided student list, searches for each student on an explicitly allowed website, verifies the result, and stages the requested selections for a user-confirmed operation.
 
-The first target is Firefox for Android. Chrome Desktop is a later target.
+Chrome Desktop is the active development and test target. Firefox for Android development is paused; its initial Manifest V2 prototype manifest is preserved at platforms/firefox-android/manifest.json.
 
 ## 2. Confirmed target website
 
@@ -76,11 +76,22 @@ Element Picker must not infer that a visually nearby control belongs to the inte
 
 ## 6. Browser and manifest strategy
 
-Shared business logic should remain independent of browser-specific APIs. A small adapter layer will provide the required browser functions.
+Shared workflow logic and content scripts should remain independent of browser-specific APIs. Platform manifests and any required adapters are kept separate.
 
-Firefox for Android is the first target. Mozilla's current Android extension guidance recommends Manifest V2 for Android-targeted extensions because Android does not have full Manifest V3 feature parity, including lack of background service-worker support; event pages are the alternative for MV3 background execution. Therefore, the initial Android package direction is Firefox-compatible Manifest V2, subject to implementation testing. Use `web-ext lint` with explicit `browser_specific_settings.gecko` and `gecko_android` compatibility declarations to check manifest keys, permissions, and API support. Do not declare 162.0.2 as the minimum supported version merely because it is the current test device. The exact minimum version and required APIs must be verified before release. Do not assume that Chrome Manifest V3 service-worker behavior maps directly to Firefox Android.
+### Chrome Desktop — active
 
-Chrome Desktop support will be implemented later with its own manifest and adapter where necessary.
+- The repository root manifest.json is the active Chrome Manifest V3 package.
+- It statically loads the shared content scripts on the exact MOEIS HTTPS origin.
+- The current prototype needs no background service worker, popup, tabs, scripting, or storage permission. Add these only when an implemented feature requires them.
+- Keep executable code packaged locally; do not load remote scripts.
+- Chrome Desktop is the first browser target for installation and live-page validation.
+
+### Firefox Android — paused
+
+- The initial Manifest V2 prototype is preserved at platforms/firefox-android/manifest.json.
+- Firefox Android packaging and on-device testing are paused until the Chrome Desktop workflow is stable.
+- When resumed, verify Android-specific manifest keys, APIs, minimum version, and runtime behavior using Mozilla guidance, web-ext lint, and on-device tests.
+- Do not assume Chrome Manifest V3 service-worker behavior maps directly to Firefox Android.
 
 ## 7. Website allowlisting
 
@@ -194,10 +205,9 @@ Reports should avoid including full IC values unless the user explicitly needs t
 ## 14. Remaining decisions and dependencies
 
 - Exact MOEIS page paths and any legitimate cross-origin navigation.
-- Minimum supported Firefox Android version.
-- Manifest version and background execution model.
 - Actual DOM selectors and row-scoping strategy identified using Element Picker.
 - Exact search-clear behavior and result-loading signals.
 - How to verify that the user's final manual submission succeeded, if the user wants StudentFlow to track that.
 - Google OAuth application configuration.
 - Excel worksheet and column-mapping defaults.
+- Firefox Android minimum version and packaging decisions when Android work resumes.
