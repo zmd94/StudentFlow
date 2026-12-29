@@ -2,7 +2,7 @@
 
 ## Current stage
 
-StudentFlow is at the first implementation stage. Firefox for Android is the first target platform. The initial target origin is `https://moeisins.moe.gov.my`. The first reusable Element Picker module exists at `src/content/element-picker.js`; it is not yet integrated into a complete extension.
+StudentFlow is at the first implementation stage. Firefox for Android is the first target platform. The initial target origin is `https://moeisins.moe.gov.my`. The initial Firefox Android package now includes `manifest.json`, `src/content/element-picker.js`, and `src/content/content.js`. The content script adds a Shadow DOM panel on the approved MOEIS origin and connects the picker.
 
 The user's current test environment is Firefox for Android **162.0.2** on **Android 16** (GeckoView 162.0.2). This is the first test target, not yet the minimum version declared for release.\n\nThe intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, clear the search, and leave the final submission button for the user. The user has confirmed that selected checkboxes and class dropdown values persist after clearing the search field.
 
@@ -35,7 +35,7 @@ For the first Android package:
 5. Install and test the add-on on the user's Firefox Android 162.0.2 / Android 16 device.
 6. Check Android-specific APIs and UI behavior on-device; lint alone does not prove full runtime compatibility.
 
-The later Chrome Desktop build will have its own manifest and browser adapter as needed.
+The later Chrome Desktop build will have its own manifest and browser adapter as needed.\n\nThe Android package files and device test instructions are documented in [Firefox Android starter](firefox-android-starter.md).
 
 ## Current source layout
 
@@ -79,7 +79,7 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 ## Initial development workflow
 
 1. Confirm the target website and authorized workflow. The target origin, manual final-submit rule, and modal safety behavior are confirmed.
-2. Integrate Element Picker into a floating panel and test selection on a controlled page.
+2. Run `web-ext lint`, then load the starter package on the Firefox Android test device and verify the panel and picker.
 3. Confirm the minimum Firefox Android version and required WebExtensions APIs.
 4. Choose and document the manifest/background approach.
 5. Validate the picker on the live MOEIS page and confirm stable selectors and row context.
