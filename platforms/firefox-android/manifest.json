@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "StudentFlow",
+  "version": "0.1.0",
+  "description": "A guided student-record workflow assistant for the approved MOEIS website.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "studentflow@zmd94"
+    },
+    "gecko_android": {
+      "strict_min_version": "162.0"
+    }
+  },
+  "permissions": [
+    "https://moeisins.moe.gov.my/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://moeisins.moe.gov.my/*"
+      ],
+      "js": [
+        "src/content/element-picker.js",
+        "src/content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
