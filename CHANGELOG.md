@@ -13,7 +13,9 @@ The project is currently in its planning and foundation stage.
 - Recorded Chrome Desktop as a later platform target.
 - Confirmed `https://moeisins.moe.gov.my` as the initial target origin and documented strict origin allowlisting.
 - Defined the MOEIS staging workflow: IC-first search, full-name fallback, row checkbox selection, per-row class dropdown selection, and clearing the search between students.
-- Confirmed that StudentFlow must leave the final MOEIS **Tetapan Kelas** button for the user to click manually.
+- Confirmed that checkbox and class dropdown selections persist after clearing the search field, based on the user's manual test.
+- Defined that the TETAPAN MURID modal must remain open; automation must not press KEMBALI or the modal's top-level close X.
+- Confirmed that the X inside the Carian field may be used to clear the search.
 - Added Element Picker requirements for selecting and verifying page controls.
 
 ### Planned
@@ -23,4 +25,3 @@ The project is currently in its planning and foundation stage.
 - Element Picker and website-specific staged workflow.
 - Movable and minimizable floating automation panel.
 - Progress reporting, pause, stop, and staged-record tracking.
-- Validation that MOEIS preserves checkbox and dropdown selections when the search is cleared.
