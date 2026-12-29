@@ -7,8 +7,9 @@
 - [x] Record initial architecture and development principles.
 - [x] Identify the initial target origin: `https://moeisins.moe.gov.my`.
 - [x] Define the intended MOEIS workflow: search, select checkbox, set class dropdown, clear search, and leave final submission to the user.
+- [x] Confirm from user testing that checked rows and selected class dropdown values persist after clearing the search field, including use of its X clear icon.
+- [x] Define that the TETAPAN MURID modal must remain open; automation must not press KEMBALI or the modal close X.
 - [ ] Confirm the exact MOEIS page paths and any required cross-origin navigation.
-- [ ] Verify checkbox and dropdown values persist while clearing search and processing further records.
 - [ ] Select the minimum supported Firefox Android version.
 - [ ] Verify Firefox Android WebExtensions API and manifest support.
 
@@ -44,9 +45,10 @@
 
 - [ ] Tick only the checkbox in the verified matching row.
 - [ ] Set only that row's class dropdown to the target class.
+- [x] Confirm that staged checkbox and dropdown values persist after clearing the search field.
 - [ ] Verify checkbox and dropdown values after each change.
-- [ ] Test persistence after clearing search, table redraws, and pagination.
 - [ ] Accumulate all staged student rows in the MOEIS page.
+- [ ] Protect the TETAPAN MURID modal from accidental KEMBALI or modal-close X activation.
 - [ ] Never automate the final MOEIS **Tetapan Kelas** button.
 - [ ] Present a final review summary and leave submission to the user.
 
@@ -73,4 +75,4 @@
 
 ## Current status
 
-The repository foundation and target origin are documented. The intended staging workflow is now defined. Implementation has not started; the next important validation is whether MOEIS retains checked rows and per-row class dropdown values after the search field is cleared and the table is refreshed.
+The MOEIS staging behavior after clearing the search field has been confirmed by the user. The modal must stay open throughout processing, and the final **Tetapan Kelas** action remains manual. Implementation has not started; remaining discovery includes exact page paths, DOM selectors, and Firefox Android compatibility.
