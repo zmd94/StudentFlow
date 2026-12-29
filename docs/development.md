@@ -4,7 +4,7 @@
 
 StudentFlow is at the first implementation stage. Firefox for Android is the first target platform. The initial target origin is `https://moeisins.moe.gov.my`. The first reusable Element Picker module exists at `src/content/element-picker.js`; it is not yet integrated into a complete extension.
 
-The intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, clear the search, and leave the final submission button for the user. The user has confirmed that selected checkboxes and class dropdown values persist after clearing the search field.
+The user's current test environment is Firefox for Android **162.0.2** on **Android 16** (GeckoView 162.0.2). This is the first test target, not yet the minimum version declared for release.\n\nThe intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, clear the search, and leave the final submission button for the user. The user has confirmed that selected checkboxes and class dropdown values persist after clearing the search field.
 
 ## Development principles
 
@@ -22,6 +22,20 @@ The intended MOEIS workflow is to search students, select matching rows, set the
 - Prefer small, testable modules over one large content script.
 - Use descriptive English commit messages.
 - Document important architectural decisions in `docs/architecture.md`.
+
+## Firefox Android compatibility approach
+
+Mozilla's current extension-development guidance recommends Manifest V2 for Firefox for Android because Android does not have full Manifest V3 feature parity; background service workers are not supported there, while event pages are the alternative for MV3 background execution.
+
+For the first Android package:
+1. Start with a Firefox-compatible Manifest V2 design.
+2. Declare Android compatibility separately using `browser_specific_settings.gecko_android`.
+3. Do not set the minimum version to 162.0.2 until the required APIs and complete workflow have been verified.
+4. Run `web-ext lint` with explicit `gecko` and `gecko_android` version settings.
+5. Install and test the add-on on the user's Firefox Android 162.0.2 / Android 16 device.
+6. Check Android-specific APIs and UI behavior on-device; lint alone does not prove full runtime compatibility.
+
+The later Chrome Desktop build will have its own manifest and browser adapter as needed.
 
 ## Current source layout
 
@@ -101,7 +115,7 @@ The panel host should carry the `data-studentflow-ui` attribute. Pass the host a
 
 ## Testing expectations
 
-- Test on the actual minimum supported Firefox Android version.
+- Test on Firefox for Android 162.0.2 / Android 16.
 - Test narrow and wide phone viewports and touch interactions.
 - Test missing, duplicate, malformed, and leading-zero IC values.
 - Test zero, one, and multiple search results.
