@@ -221,8 +221,9 @@
     }
 
     const details = describeElement(element);
+    const callback = onSelect;
     stop();
-    if (typeof onSelect === "function") onSelect(details);
+    if (typeof callback === "function") callback(details);
   }
 
   function start(options = {}) {
