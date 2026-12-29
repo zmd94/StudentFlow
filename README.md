@@ -18,17 +18,17 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 - Use an Element Picker to identify textboxes, checkboxes, dropdowns, and other page controls.
 - Verify the student row before selecting it.
 - Tick the matching student's checkbox and set the requested class dropdown.
-- Clear the search and continue through the input list.
+- Clear the search and continue through the input list. The user has confirmed that checkbox and dropdown selections remain in place after clearing the search field.
 - Display progress and report staged, missing, ambiguous, and failed records.
 - Provide a movable floating panel with minimize/restore controls.
 
-**Important:** StudentFlow only stages the selected student rows and class dropdown values. It does not click the final MOEIS **Tetapan Kelas** button. The user reviews the staged results and submits manually.
+**Important:** StudentFlow only stages the selected student rows and class dropdown values. It does not click the final MOEIS **Tetapan Kelas** button. The user reviews the staged results and submits manually. StudentFlow must keep the TETAPAN MURID modal open and must not activate KEMBALI or the modal's top-level X. The X inside the Carian field may be used to clear the search.
 
 ## Project status
 
 **Status: Planning and foundation**
 
-The repository contains project documentation and architecture plans. The MOEIS target origin and intended staging workflow are documented, but live DOM selectors and the persistence of selected checkboxes/dropdowns after clearing search still need verification. Automation code has not started.
+The repository contains project documentation and architecture plans. The MOEIS target origin and intended staging workflow are documented. The user has confirmed that staged checkbox and dropdown values persist after clearing search. Live DOM selectors still need to be identified, and automation code has not started.
 
 ## Platform roadmap
 
