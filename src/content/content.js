@@ -13,8 +13,10 @@
   document.documentElement.appendChild(host);
 
   const shadow = host.attachShadow({ mode: "open" });
+  const interFontUrl = chrome.runtime.getURL("assets/fonts/Inter[opsz,wght].ttf");
   shadow.innerHTML = [
     "<style>",
+    `@font-face{font-family:Inter;src:url("${interFontUrl}") format("truetype");font-style:normal;font-weight:100 900;font-display:swap}` ,
     ":host{all:initial;font-family:Inter,Arial,sans-serif}*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}",
     ".panel{overflow:hidden;border:1px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.24);color:#172033;font:14px/1.4 Inter,Arial,sans-serif}",
     ".header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;color:#fff;background:#173b72;font-weight:700;cursor:grab;touch-action:none;user-select:none}",
