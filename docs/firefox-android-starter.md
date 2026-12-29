@@ -1,3 +1,5 @@
+> **Status: Paused.** Chrome Desktop is currently the active development target. The Firefox Android manifest has been preserved at `platforms/firefox-android/manifest.json`; do not load this prototype using the root Chrome package. Resume these instructions only when Firefox Android development restarts.
+
 # Firefox Android starter package
 
 ## Included files
