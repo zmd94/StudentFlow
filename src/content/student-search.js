@@ -1,0 +1,120 @@
+/* StudentFlow student search — MOEIS search field and result-status observer. */
+(() => {
+  "use strict";
+
+  const ALLOWED_HOST = "moeisins.moe.gov.my";
+  const SEARCH_SELECTOR = "#dt-search-1";
+  const INFO_SELECTOR = "#tblsenarai_info";
+  const DEFAULT_TIMEOUT_MS = 8000;
+
+  if (location.protocol !== "https:" || location.hostname !== ALLOWED_HOST) return;
+  if (window.StudentFlowStudentSearch) return;
+
+  function readResult(infoText) {
+    const text = String(infoText || "").replace(/\\s+/g, " ").trim();
+    const match = text.match(/Paparan\\s+(?:dari\\s+)?(\\d+)\\s+hingga\\s+(\\d+)\\s+dari\\s+(\\d+)\\s+rekod/i);
+
+    if (!match) {
+      return { status: "unverified", infoText: text };
+    }
+
+    const start = Number(match[1]);
+    const end = Number(match[2]);
+    const total = Number(match[3]);
+
+    if (start === 0 && end === 0 && total === 0) {
+      return { status: "not_found", infoText: text };
+    }
+
+    if (start > 0 && end >= start && total > 0) {
+      return { status: "found", infoText: text };
+    }
+
+    return { status: "unverified", infoText: text };
+  }
+
+  function setInputValue(input, value) {
+    const prototype = Object.getPrototypeOf(input);
+    const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
+    if (descriptor && typeof descriptor.set === "function") {
+      descriptor.set.call(input, value);
+    } else {
+      input.value = value;
+    }
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function search(value, options = {}) {
+    const query = String(value == null ? "" : value).trim();
+    const timeoutMs = Number.isFinite(options.timeoutMs)
+      ? Math.max(1000, options.timeoutMs)
+      : DEFAULT_TIMEOUT_MS;
+
+    if (!query) {
+      return Promise.resolve({ status: "invalid_query", query, infoText: "" });
+    }
+
+    const input = document.querySelector(SEARCH_SELECTOR);
+    const info = document.querySelector(INFO_SELECTOR);
+
+    if (!input || !info) {
+      return Promise.resolve({
+        status: "elements_missing",
+        query,
+        infoText: info ? (info.innerText || info.textContent || "").trim() : ""
+      });
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      let observer = null;
+      let timeoutId = null;
+
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        if (observer) observer.disconnect();
+        if (timeoutId !== null) clearTimeout(timeoutId);
+        resolve({ ...result, query });
+      };
+
+      // Observe the status element before changing the search field. A result is
+      // accepted only after MOEIS updates this element for the new query.
+      observer = new MutationObserver(() => {
+        const currentText = (info.innerText || info.textContent || "").trim();
+        if (!currentText) return;
+        finish(readResult(currentText));
+      });
+
+      observer.observe(info, {
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+
+      timeoutId = setTimeout(() => {
+        finish({
+          status: "timeout",
+          infoText: (info.innerText || info.textContent || "").trim()
+        });
+      }, timeoutMs);
+
+      try {
+        input.focus();
+        setInputValue(input, query);
+      } catch (error) {
+        finish({
+          status: "input_error",
+          infoText: (info.innerText || info.textContent || "").trim(),
+          error: String(error && error.message ? error.message : error)
+        });
+      }
+    });
+  }
+
+  window.StudentFlowStudentSearch = Object.freeze({
+    search,
+    readResult
+  });
+})();
