@@ -32,5 +32,8 @@
   "permissions": [
     "storage"
   ],
-  "options_page": "options.html"
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  }
 }
