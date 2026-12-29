@@ -26,9 +26,11 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 
 ## Project status
 
-**Status: Planning and foundation**
+**Status: Initial implementation**
 
-The repository contains project documentation and architecture plans. The MOEIS target origin and intended staging workflow are documented. The user has confirmed that staged checkbox and dropdown values persist after clearing search. Live DOM selectors still need to be identified, and automation code has not started.
+The first reusable Element Picker module has been added at `src/content/element-picker.js`, with integration notes and a manual test plan in `docs/element-picker.md`. It can identify page elements, collect selector candidates and table-row context, and intercept the selection click so the inspected control is not activated.
+
+The picker is not yet connected to a floating panel or an installable Firefox Android manifest. It has not yet been tested in Firefox Android or against the live MOEIS DOM.
 
 ## Platform roadmap
 
@@ -40,6 +42,7 @@ The repository contains project documentation and architecture plans. The MOEIS 
 - `docs/architecture.md` — system architecture and technical decisions.
 - `docs/development.md` — development workflow and conventions.
 - `docs/roadmap.md` — planned implementation phases.
+- `docs/element-picker.md` — Element Picker behavior and manual test plan.
 - `CHANGELOG.md` — project change history.
 
 ## Privacy and safety
