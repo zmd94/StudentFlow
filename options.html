@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StudentFlow — Tetapan</title>
+  <link rel="stylesheet" href="src/options/options.css">
+  <script src="src/options/options.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">SF</div>
+      <div>
+        <p class="eyebrow">CHROME DESKTOP EXTENSION</p>
+        <h1>StudentFlow <span>Tetapan</span></h1>
+        <p class="subtitle">Sediakan senarai murid dan kelas sasaran sebelum memulakan proses di MOEIS.</p>
+      </div>
+    </header>
+
+    <form id="settings-form">
+      <section class="card">
+        <div class="section-heading">
+          <span class="step">01</span>
+          <div><h2>Sumber data murid</h2><p>Pilih satu sumber untuk senarai murid yang akan diproses.</p></div>
+        </div>
+
+        <div class="source-tabs" role="radiogroup" aria-label="Jenis sumber data">
+          <label class="source-option">
+            <input type="radio" name="sourceType" value="excel" checked>
+            <span class="source-icon">XLSX</span>
+            <span><strong>Fail Excel</strong><small>Muat naik fail .xlsx dari komputer.</small></span>
+          </label>
+          <label class="source-option">
+            <input type="radio" name="sourceType" value="sheets">
+            <span class="source-icon sheets">GS</span>
+            <span><strong>Google Sheets</strong><small>Gunakan pautan helaian yang dikongsi.</small></span>
+          </label>
+        </div>
+
+        <div id="excel-source" class="source-panel">
+          <label class="field-label" for="excel-file">Pilih fail Excel (.xlsx)</label>
+          <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+          <p class="hint">Fail akan dibaca secara lokal oleh extension. Kandungan fail tidak dihantar ke pelayan StudentFlow.</p>
+          <p id="file-name" class="file-name">Tiada fail dipilih.</p>
+        </div>
+
+        <div id="sheets-source" class="source-panel" hidden>
+          <label class="field-label" for="sheets-url">URL Google Sheets</label>
+          <input id="sheets-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="url">
+          <p class="hint">Helaian perlu ditetapkan kepada “Anyone with the link — Viewer”. Sesiapa yang mempunyai pautan boleh melihat kandungannya.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <span class="step">02</span>
+          <div><h2>Pemetaan lajur</h2><p>Nyatakan tajuk lajur dalam baris pengepala fail atau helaian.</p></div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="ic-column">Lajur nombor IC</label>
+            <input id="ic-column" type="text" placeholder="Contoh: NO. KP" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="name-column">Lajur nama penuh</label>
+            <input id="name-column" type="text" placeholder="Contoh: NAMA MURID" required>
+          </div>
+        </div>
+        <p class="hint">Nilai IC akan dikekalkan sebagai teks supaya angka sifar di hadapan tidak hilang.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <span class="step">03</span>
+          <div><h2>Kelas sasaran</h2><p>Kelas yang sama akan digunakan untuk setiap murid dalam sesi ini.</p></div>
+        </div>
+        <label class="field-label" for="target-class">Nama kelas sasaran</label>
+        <input id="target-class" type="text" placeholder="Contoh: 4 BESTARI" required>
+        <p class="hint">StudentFlow akan memilih pilihan kelas yang sepadan pada rekod murid. Semak nama kelas dengan teliti.</p>
+      </section>
+
+      <div class="form-footer">
+        <p id="status" class="status" role="status" aria-live="polite">Tetapan belum disimpan.</p>
+        <button type="submit" id="save-button">SIMPAN TETAPAN</button>
+      </div>
+    </form>
+
+    <footer>
+      <span>StudentFlow v0.2.0</span>
+      <span>Data murid diproses secara lokal apabila fungsi import diaktifkan.</span>
+    </footer>
+  </main>
+</body>
+</html>
