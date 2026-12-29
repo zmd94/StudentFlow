@@ -11,8 +11,8 @@
   if (window.StudentFlowStudentSearch) return;
 
   function readResult(infoText) {
-    const text = String(infoText || "").replace(/\\s+/g, " ").trim();
-    const match = text.match(/Paparan\\s+(?:dari\\s+)?(\\d+)\\s+hingga\\s+(\\d+)\\s+dari\\s+(\\d+)\\s+rekod/i);
+    const text = String(infoText || "").replace(/\s+/g, " ").trim();
+    const match = text.match(/Paparan\s+(?:dari\s+)?(\d+)\s+hingga\s+(\d+)\s+dari\s+(\d+)\s+rekod/i);
 
     if (!match) {
       return { status: "unverified", infoText: text };
