@@ -16,7 +16,7 @@ All notable project changes will be recorded here.
 - Added Element Picker documentation and a manual test plan.
 
 - Recorded Firefox for Android 162.0.2 on Android 16 as the first test environment.\n- Documented Manifest V2 as the initial Android packaging direction, pending compatibility linting and on-device tests.\n\n### Planned
-- Connect Element Picker to the floating panel and package it for Firefox Android.
+- Run `web-ext lint` and resolve compatibility findings.\n- Test the package on Firefox for Android 162.0.2 / Android 16.
 - Verify Element Picker behavior on the live MOEIS page and on Firefox Android touch devices.
 - Excel import and Google Sheets integration.
 - Student search, matching, staging, and progress reporting.
