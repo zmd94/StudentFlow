@@ -24,7 +24,7 @@
     ".body{padding:13px}.intro{margin:0 0 12px;color:#475569;font-size:12px}",
     ".actions{display:flex;gap:8px}button{min-height:40px;border:0;border-radius:9px;padding:9px 12px;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer;touch-action:manipulation}",
     "button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.pick{flex:1;background:#1769d2;color:#fff}",
-    ".min{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}",
+    ".header-controls{display:flex;align-items:center;gap:6px}.gear{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff}.gear svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.min{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}",
     ".status{margin:12px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12px}",
     ".details{display:none;margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}",
     ".details.visible{display:block}.details strong{display:block;margin-bottom:5px}.details pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,monospace;color:#334155}",
@@ -32,7 +32,7 @@
     ":host(.hidden) .panel{display:none}:host(.hidden) .mini{display:block}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#64748b;font-size:10px}.version{margin-left:auto;color:#64748b;font-size:10px;font-weight:500}",
     "</style>",
     '<section class="panel" aria-label="StudentFlow">',
-    '<div class="header" id="drag-handle"><span class="title">StudentFlow</span><button class="min" id="min-button" type="button" aria-label="Minimakan panel" title="Minimakan">−</button></div>',
+    '<div class="header" id="drag-handle"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="settings-button" type="button" aria-label="Buka tetapan" title="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.76.5l-.05.06h-3.4l-.03-.08a1.7 1.7 0 0 0-1.42-1.12 1.7 1.7 0 0 0-1.55.64l-.05.07-2.94-1.7.02-.08a1.7 1.7 0 0 0-.5-1.76l-.06-.05v-3.4l.08-.03a1.7 1.7 0 0 0 1.12-1.42 1.7 1.7 0 0 0-.64-1.55l-.07-.05 1.7-2.94.08.02a1.7 1.7 0 0 0 1.76-.5l.05-.06h3.4l.03.08a1.7 1.7 0 0 0 1.42 1.12 1.7 1.7 0 0 0 1.55-.64l.05-.07 2.94 1.7-.02.08a1.7 1.7 0 0 0 .5 1.76l.06.05v3.4l-.08.03a1.7 1.7 0 0 0-1.12 1.42z"></path></svg></button><button class="min" id="min-button" type="button" aria-label="Minimakan panel" title="Minimakan">−</button></div></div>',
     '<div class="body"><p class="intro">Pilih elemen MOEIS untuk mengenal pasti textbox, butang, checkbox atau dropdown.</p>',
     '<div class="actions"><button class="pick" id="pick-button" type="button">PILIH ELEMEN</button></div>',
     '<div class="status" id="status" role="status" aria-live="polite">Sedia. Automasi rekod belum diaktifkan.</div>',
@@ -71,6 +71,7 @@
     });
   });
 
+  $("#settings-button").addEventListener("click", () => chrome.runtime.openOptionsPage());
   $("#min-button").addEventListener("click", () => host.classList.add("hidden"));
   $("#restore-button").addEventListener("click", () => host.classList.remove("hidden"));
 
