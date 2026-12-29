@@ -8,17 +8,32 @@
   if (window.StudentFlowElementPicker) return;
 
   const DEFAULT_EXCLUDED_ATTRIBUTE = "data-studentflow-ui";
+  const INTERACTIVE_SELECTOR = [
+    "input", "button", "select", "textarea", "a[href]",
+    '[role="button"]', '[role="checkbox"]', '[role="combobox"]',
+    '[role="radio"]', '[role="switch"]'
+  ].join(",");
+
   let active = false;
   let onSelect = null;
   let excludedRoot = null;
   let highlightedElement = null;
   let previousOutline = null;
+  let previousCursor = null;
 
   function cssEscape(value) {
     if (window.CSS && typeof window.CSS.escape === "function") {
       return window.CSS.escape(String(value));
     }
     return String(value).replace(/[^a-zA-Z0-9_-]/g, (character) => "\\" + character);
+  }
+
+  function escapeCssString(value) {
+    return String(value)
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\a ")
+      .replace(/\r/g, "\\d ");
   }
 
   function isElement(value) {
@@ -70,8 +85,7 @@
     for (const attribute of ["name", "data-testid", "aria-label", "placeholder", "type", "role"]) {
       const value = element.getAttribute(attribute);
       if (value) {
-        const escaped = String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-        candidates.push(tag + "[" + attribute + '="' + escaped + '"]');
+        candidates.push(tag + "[" + attribute + '="' + escapeCssString(value) + '"]');
       }
     }
 
@@ -116,20 +130,17 @@
     if (!row) return null;
 
     const text = (row.innerText || row.textContent || "")
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .slice(0, 240);
 
-    const rowSelector = buildElementSelector(row);
-    const controlSelector = buildElementSelector(element);
-
     return {
       rowTag: row.localName.toLowerCase(),
-      rowSelector,
+      rowSelector: buildElementSelector(row),
       rowText: text,
-      controlSelector,
+      controlSelector: buildElementSelector(element),
       controlTag: element.localName.toLowerCase(),
-      note: "For repeated table controls, resolve the row first, verify its student identity, then locate the control inside that row."
+      note: "Resolve the row, verify its student identity, then locate the control inside that row."
     };
   }
 
@@ -154,11 +165,18 @@
       elementType,
       tag,
       inputType,
-      label: String(label).replace(/\\s+/g, " ").trim().slice(0, 160),
+      label: String(label).replace(/\s+/g, " ").trim().slice(0, 160),
       attributes: getStableAttributes(element),
       selector: buildElementSelector(element),
       rowContext: getRowContext(element)
     };
+  }
+
+  function getSelectionTarget(event) {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
+    return path.find((item) => isElement(item) && item.matches(INTERACTIVE_SELECTOR))
+      || path.find(isElement)
+      || null;
   }
 
   function setHighlight(element) {
@@ -184,7 +202,7 @@
   }
 
   function onPointerOver(event) {
-    const element = event.target;
+    const element = getSelectionTarget(event);
     if (!isElement(element) || isExcluded(element, event)) return;
     setHighlight(element);
   }
@@ -192,10 +210,7 @@
   function onClick(event) {
     if (!active) return;
 
-    const element = event.composedPath
-      ? event.composedPath().find(isElement)
-      : event.target;
-
+    const element = getSelectionTarget(event);
     if (!isElement(element) || isExcluded(element, event)) return;
 
     // Selection mode must not trigger the page control being inspected.
@@ -219,7 +234,12 @@
 
     document.addEventListener("pointerover", onPointerOver, true);
     document.addEventListener("click", onClick, true);
-    document.documentElement.style.cursor = "crosshair";
+
+    previousCursor = {
+      value: document.documentElement.style.getPropertyValue("cursor"),
+      priority: document.documentElement.style.getPropertyPriority("cursor")
+    };
+    document.documentElement.style.setProperty("cursor", "crosshair");
 
     return true;
   }
@@ -230,7 +250,13 @@
 
     document.removeEventListener("pointerover", onPointerOver, true);
     document.removeEventListener("click", onClick, true);
-    document.documentElement.style.removeProperty("cursor");
+
+    if (previousCursor && previousCursor.value) {
+      document.documentElement.style.setProperty("cursor", previousCursor.value, previousCursor.priority);
+    } else {
+      document.documentElement.style.removeProperty("cursor");
+    }
+    previousCursor = null;
 
     restoreHighlight();
     onSelect = null;
