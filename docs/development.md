@@ -2,7 +2,7 @@
 
 ## Current stage
 
-StudentFlow is in the planning and repository-foundation stage. Firefox for Android is the first implementation target. The initial target origin is `https://moeisins.moe.gov.my`. The intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, and leave the final submission button for the user. No website-specific automation has been implemented yet.
+StudentFlow is in the planning and repository-foundation stage. Firefox for Android is the first implementation target. The initial target origin is `https://moeisins.moe.gov.my`. The intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, clear the search, and leave the final submission button for the user. The user has confirmed that selected checkboxes and class dropdown values persist after clearing the search field.
 
 ## Development principles
 
@@ -14,6 +14,8 @@ StudentFlow is in the planning and repository-foundation stage. Firefox for Andr
 - Recheck the active URL before every workflow and sensitive action.
 - Use one Element Picker for all supported interactive elements.
 - Scope repeated row controls to the verified student row; never select the first checkbox or dropdown globally.
+- Clear only the Carian field. Its internal X clear icon is allowed.
+- Never activate the TETAPAN MURID modal's KEMBALI control or its top-level X close control while processing.
 - Never automate the final MOEIS **Tetapan Kelas** submission button.
 - Prefer small, testable modules over one large content script.
 - Use descriptive English commit messages.
@@ -55,7 +57,7 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 
 ## Initial development workflow
 
-1. Confirm the target website and authorized workflow. The target origin and manual final-submit rule are confirmed.
+1. Confirm the target website and authorized workflow. The target origin, manual final-submit rule, and modal safety behavior are confirmed.
 2. Inspect the approved MOEIS page structure and identify stable selectors with Element Picker.
 3. Confirm the minimum Firefox Android version and required WebExtensions APIs.
 4. Choose and document the manifest/background approach.
@@ -63,7 +65,7 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 6. Implement Excel import and record validation for IC, full name, and target class.
 7. Implement IC-first search and exact full-name fallback.
 8. Verify a unique student row, tick its checkbox, and select the target class in that same row.
-9. Clear the search field and test whether the staged selection and class value persist.
+9. Clear only the search field; retain the checked row and class selection. Never close or leave the TETAPAN MURID modal during the queue.
 10. Add Google Sheets authorization and import.
 11. Test pause, stop, recovery, staged-state tracking, and reporting.
 
@@ -76,7 +78,9 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 - Test slow loading, missing elements, navigation, and unexpected dialogs.
 - Verify that disallowed URLs never activate the panel or automation.
 - Verify that redirects outside the approved origin do not activate automation.
-- Verify that checkbox selection and class dropdown values remain set after clearing search, table redraws, and pagination. Do not assume this behavior from screenshots.
+- Confirm the user-reported persistence behavior on the supported MOEIS interface during implementation testing.
+- Verify that the Carian field's X clears only the search text.
+- Verify that KEMBALI and the modal's top-level X are never activated by StudentFlow.
 - Verify that the final **Tetapan Kelas** button is never clicked by StudentFlow.
 - Use synthetic student data during development.
 - Never use real student identity data in screenshots, test fixtures, or public issue reports.
@@ -93,4 +97,4 @@ Use concise English commit messages, for example:
 
 ## Safety rule
 
-StudentFlow may prepare the selected rows and class values, but it must not submit the final MOEIS operation. The user reviews the staged list and manually presses the final button.
+StudentFlow may prepare the selected rows and class values, but it must not submit the final MOEIS operation. The user reviews the staged list and manually presses the final button. The modal must remain open during automated processing.
