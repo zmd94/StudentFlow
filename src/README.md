@@ -1,7 +1,13 @@
 # Source Code
 
-This directory will contain the StudentFlow implementation.
+StudentFlow implementation source is being added incrementally.
 
-The planned modules are described in [the development guide](../docs/development.md). Source files will be added after the target website, workflow, and Firefox Android API requirements have been confirmed.
+## Current modules
 
-No automation code is present at this stage.
+- `content/element-picker.js` — first reusable page element selection engine. It captures element details and table-row context without activating the selected control.
+
+## Planned modules
+
+The broader source layout is described in [the development guide](../docs/development.md). The floating panel, browser adapter, manifest, data import, queue, and MOEIS workflow will be added in subsequent steps.
+
+The Element Picker has not yet been integrated into an installable Firefox Android extension.
