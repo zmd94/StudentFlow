@@ -31,7 +31,7 @@
     '<section class="panel" aria-label="StudentFlow">',
     '<div class="header" id="drag-handle"><span>STUDENTFLOW <span class="version">v0.1.0</span></span><span aria-hidden="true">⠿</span></div>',
     '<div class="body"><p class="intro">Pilih elemen MOEIS untuk mengenal pasti textbox, butang, checkbox atau dropdown.</p>',
-    '<div class="actions"><button class="pick" id="pick-button" type="button">PILIH ELEMEN</button><button class="min" id="min-button" type="button">MINIMUM</button></div>',
+    '<div class="actions"><button class="pick" id="pick-button" type="button">PILIH ELEMEN</button><button class="min" id="min-button" type="button">MINIMAKAN</button></div>',
     '<div class="status" id="status" role="status" aria-live="polite">Sedia. Automasi rekod belum diaktifkan.</div>',
     '<div class="details" id="details"><strong>Elemen dikenal pasti</strong><pre id="details-text"></pre></div>',
     '<div class="foot">Aktif hanya pada moeisins.moe.gov.my</div></div></section>',
