@@ -2,55 +2,63 @@
 
 ## Current stage
 
-StudentFlow is at the first implementation stage. Firefox for Android is the first target platform. The initial target origin is `https://moeisins.moe.gov.my`. The initial Firefox Android package now includes `manifest.json`, `src/content/element-picker.js`, and `src/content/content.js`. The content script adds a Shadow DOM panel on the approved MOEIS origin and connects the picker.
+Chrome Desktop is the active development and test target. The root \`manifest.json\` uses Chrome Manifest V3 and loads the shared content scripts on the approved MOEIS origin.
 
-The user's current test environment is Firefox for Android **162.0.2** on **Android 16** (GeckoView 162.0.2). This is the first test target, not yet the minimum version declared for release.\n\nThe intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, clear the search, and leave the final submission button for the user. The user has confirmed that selected checkboxes and class dropdown values persist after clearing the search field.
+The initial Firefox Android Manifest V2 manifest is preserved at \`platforms/firefox-android/manifest.json\`. Firefox Android work is paused until the Chrome Desktop workflow is stable.
 
-## Development principles
+## Target and safety rules
 
-- Keep shared logic independent of browser APIs.
-- Isolate Firefox-specific behavior behind a browser adapter.
-- Add Chrome Desktop support in a later phase without duplicating the core.
-- Keep MOEIS-specific selectors and action definitions in a separate configuration layer.
-- Restrict initial host access to the exact HTTPS origin `https://moeisins.moe.gov.my`; do not add wildcard domains or sibling hosts without a reviewed need.
-- Recheck the active URL before every workflow and sensitive action.
+- Initial target origin: \`https://moeisins.moe.gov.my\`.
+- Do not add wildcard domains, sibling subdomains, or HTTP origins without a reviewed need.
+- Recheck the active URL before each workflow and sensitive action.
 - Use one Element Picker for all supported interactive elements.
 - Scope repeated row controls to the verified student row; never select the first checkbox or dropdown globally.
 - Clear only the Carian field. Its internal X clear icon is allowed.
 - Never activate the TETAPAN MURID modal's KEMBALI control or its top-level X close control while processing.
 - Never automate the final MOEIS **Tetapan Kelas** submission button.
-- Prefer small, testable modules over one large content script.
-- Use descriptive English commit messages.
-- Document important architectural decisions in `docs/architecture.md`.
+- Keep shared workflow logic independent of browser-specific APIs.
+- Use descriptive English commit messages and document architectural decisions.
 
-## Firefox Android compatibility approach
+## Chrome Manifest V3 approach
 
-Mozilla's current extension-development guidance recommends Manifest V2 for Firefox for Android because Android does not have full Manifest V3 feature parity; background service workers are not supported there, while event pages are the alternative for MV3 background execution.
+The current prototype needs only statically declared content scripts. It does not yet need a background service worker, popup, \`tabs\`, \`scripting\`, or \`storage\` permission. Avoid adding those capabilities until a concrete feature requires them.
 
-For the first Android package:
-1. Start with a Firefox-compatible Manifest V2 design.
-2. Declare Android compatibility separately using `browser_specific_settings.gecko_android`.
-3. The prototype currently sets `gecko_android.strict_min_version` to `162.0` to lint against the user's test environment. Revisit this floor before public release.
-4. Run `web-ext lint` with explicit `gecko` and `gecko_android` version settings.
-5. Install and test the add-on on the user's Firefox Android 162.0.2 / Android 16 device.
-6. Check Android-specific APIs and UI behavior on-device; lint alone does not prove full runtime compatibility.
+The root manifest declares the exact MOEIS host permission and content-script match. Keep all extension code packaged locally; do not load remote executable scripts.
 
-The later Chrome Desktop build will have its own manifest and browser adapter as needed.\n\nThe Android package files and device test instructions are documented in [Firefox Android starter](firefox-android-starter.md).
+Official references:
+- [Manifest file format](https://developer.chrome.com/docs/extensions/reference/manifest)
+- [Content scripts](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts)
+- [Declare permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions)
+
+## Load the unpacked Chrome extension
+
+1. Clone or pull the repository on the desktop computer.
+2. Open \`chrome://extensions\` in Chrome.
+3. Enable **Developer mode**.
+4. Select **Load unpacked**.
+5. Choose the repository root folder containing \`manifest.json\`.
+6. Open the approved MOEIS origin and sign in normally.
+7. Confirm the floating panel appears.
+8. After code changes, reload the extension from \`chrome://extensions\` and refresh the MOEIS tab.
+
+Follow [Chrome Desktop starter](chrome-desktop-starter.md) for the manual test checklist.
 
 ## Current source layout
 
-```text
+\`\`\`text
+manifest.json
+platforms/
+  firefox-android/
+    manifest.json
 src/
   content/
     element-picker.js
     content.js
-```
+\`\`\`
 
-## Planned source layout
+## Planned shared source layout
 
-The remaining layout is a target structure, not a claim that these files already exist.
-
-```text
+\`\`\`text
 src/
   core/
     data-manager.js
@@ -60,6 +68,7 @@ src/
     staging-engine.js
     report-manager.js
   browser/
+    chrome-adapter.js
     firefox-adapter.js
   content/
     content.js
@@ -73,75 +82,63 @@ src/
   shared/
     messages.js
     constants.js
-```
+\`\`\`
 
-Later, Chrome-specific manifest and adapter files can be added without changing the shared core.
+The planned files are not claimed to exist yet. Chrome is the active target; Firefox-specific adapter and packaging work is deferred.
 
-## Initial development workflow
+## Development sequence
 
-1. Confirm the target website and authorized workflow. The target origin, manual final-submit rule, and modal safety behavior are confirmed.
-2. Run `web-ext lint`, then load the starter package on the Firefox Android test device and verify the panel and picker.
-3. Confirm the minimum Firefox Android version and required WebExtensions APIs.
-4. Choose and document the manifest/background approach.
-5. Validate the picker on the live MOEIS page and confirm stable selectors and row context.
-6. Implement Excel import and record validation for IC, full name, and target class.
+1. Load the unpacked Chrome package and confirm it installs.
+2. Verify exact-origin injection and that unrelated websites remain unaffected.
+3. Test panel drag, minimize, and restore.
+4. Test Element Picker on safe page controls and verify that selection does not activate or change them.
+5. Validate selectors and table-row context against the live MOEIS page.
+6. Implement Excel import and validate IC, full name, and target class.
 7. Implement IC-first search and exact full-name fallback.
 8. Verify a unique student row, tick its checkbox, and select the target class in that same row.
-9. Clear only the search field; retain the checked row and class selection. Never close or leave the TETAPAN MURID modal during the queue.
+9. Clear only the search field; retain the checked row and class selection.
 10. Add Google Sheets authorization and import.
 11. Test pause, stop, recovery, staged-state tracking, and reporting.
 
 ## Element Picker integration contract
 
-The content script exposes `window.StudentFlowElementPicker`.
+The content script exposes \`window.StudentFlowElementPicker\`.
 
-Start selection mode with:
-
-```js
+\`\`\`js
 StudentFlowElementPicker.start({
   excludeRoot: studentFlowPanelHost,
   onSelect(details) {
     // Show the selected element details for user confirmation.
   }
 });
-```
+\`\`\`
 
 Stop selection mode with:
 
-```js
+\`\`\`js
 StudentFlowElementPicker.stop();
-```
+\`\`\`
 
-The panel host should carry the `data-studentflow-ui` attribute. Pass the host as `excludeRoot` so the user cannot select StudentFlow's own UI.
+The panel host should carry the \`data-studentflow-ui\` attribute and be passed as \`excludeRoot\`.
 
 ## Testing expectations
 
-- Test on Firefox for Android 162.0.2 / Android 16.
-- Test narrow and wide phone viewports and touch interactions.
-- Test missing, duplicate, malformed, and leading-zero IC values.
-- Test zero, one, and multiple search results.
+- Test on supported desktop Chrome versions.
+- Test standard and maximized browser windows and different viewport sizes.
+- Test zero, one, and multiple search results once search automation exists.
 - Test slow loading, missing elements, navigation, and unexpected dialogs.
-- Verify that disallowed URLs never activate the panel or automation.
-- Verify that redirects outside the approved origin do not activate automation.
-- Confirm the user-reported persistence behavior on the supported MOEIS interface during implementation testing.
-- Verify that the Carian field's X clears only the search text.
-- Verify that KEMBALI and the modal's top-level X are never activated by StudentFlow.
-- Verify that the final **Tetapan Kelas** button is never clicked by StudentFlow.
-- Verify that selecting a button or checkbox in picker mode does not activate or change it.
-- Verify that table control selection includes row context.
+- Verify disallowed URLs never activate the panel or automation.
+- Verify redirects outside the approved origin do not activate automation.
+- Verify the Carian field's X clears only the search text.
+- Verify KEMBALI and the modal's top-level X are never activated by StudentFlow.
+- Verify the final **Tetapan Kelas** button is never clicked by StudentFlow.
 - Use synthetic student data during development.
-- Never use real student identity data in screenshots, test fixtures, or public issue reports.
+- Never commit real student records, IC values, OAuth tokens, or credentials.
 
-## Git conventions
+## Firefox Android (paused)
 
-Use concise English commit messages, for example:
-
-- `docs: define initial project architecture`
-- `feat: add floating panel shell`
-- `feat: add MOEIS element picker`
-- `fix: prevent duplicate action execution`
-- `test: cover student identity matching`
+The Android prototype manifest is retained at \`platforms/firefox-android/manifest.json\`. Do not use it as the active root package. Resume Android-specific manifest, API, and on-device compatibility work after Chrome Desktop is stable.
 
 ## Safety rule
 
-StudentFlow may prepare the selected rows and class values, but it must not submit the final MOEIS operation. The user reviews the staged list and manually presses the final button. The modal must remain open during automated processing.
+StudentFlow may prepare the selected rows and class values, but it must not submit the final MOEIS operation. The user reviews the staged results and manually presses the final button.
