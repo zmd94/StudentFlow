@@ -30,7 +30,7 @@ Mozilla's current extension-development guidance recommends Manifest V2 for Fire
 For the first Android package:
 1. Start with a Firefox-compatible Manifest V2 design.
 2. Declare Android compatibility separately using `browser_specific_settings.gecko_android`.
-3. Do not set the minimum version to 162.0.2 until the required APIs and complete workflow have been verified.
+3. The prototype currently sets `gecko_android.strict_min_version` to `162.0` to lint against the user's test environment. Revisit this floor before public release.
 4. Run `web-ext lint` with explicit `gecko` and `gecko_android` version settings.
 5. Install and test the add-on on the user's Firefox Android 162.0.2 / Android 16 device.
 6. Check Android-specific APIs and UI behavior on-device; lint alone does not prove full runtime compatibility.
@@ -43,6 +43,7 @@ The later Chrome Desktop build will have its own manifest and browser adapter as
 src/
   content/
     element-picker.js
+    content.js
 ```
 
 ## Planned source layout
