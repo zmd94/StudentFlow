@@ -9,8 +9,7 @@ body{margin:0;padding:38px 18px}
 h1{margin:0;font-size:25px;letter-spacing:-.7px}h1 span{color:#64748b;font-size:17px;font-weight:550}
 .subtitle{margin:6px 0 0;color:#64748b;font-size:13px;line-height:1.6}
 .card{margin:0 0 15px;padding:23px 25px;border:1px solid #e0e7f0;border-radius:15px;background:#fff;box-shadow:0 3px 12px #0f172a08}
-.section-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:20px}
-.step{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#eaf1fb;color:#1b579d;font-size:12px;font-weight:800}
+.section-heading{display:flex;align-items:flex-start;gap:0;margin-bottom:20px}
 h2{margin:0;font-size:16px;font-weight:750}.section-heading p{margin:4px 0 0;color:#718096;font-size:12px}
 .source-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .source-option{display:flex;align-items:center;gap:12px;min-height:76px;padding:13px;border:1px solid #dce4ef;border-radius:11px;cursor:pointer;transition:border-color .15s,background .15s}
