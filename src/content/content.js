@@ -78,33 +78,66 @@
       }
     });
   });
-  $("#min-button").addEventListener("click", () => host.classList.add("hidden"));
-  $("#restore-button").addEventListener("click", () => host.classList.remove("hidden"));
+  $("#min-button").addEventListener("click", () => {
+    host.classList.add("hidden");
+    host.style.width = "52px";
+  });
 
-  const dragHandle = $("#drag-handle");
   let drag = null;
-  dragHandle.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("button")) return;
+  let suppressRestoreClick = false;
+  function startDrag(event, handle, isMini = false) {
+    if (!isMini && event.target.closest("button")) return;
     const rect = host.getBoundingClientRect();
-    drag = { pointerId: event.pointerId, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
-    dragHandle.setPointerCapture(event.pointerId);
+    drag = {
+      pointerId: event.pointerId,
+      offsetX: event.clientX - rect.left,
+      offsetY: event.clientY - rect.top,
+      startX: event.clientX,
+      startY: event.clientY,
+      isMini,
+      moved: false
+    };
+    if (isMini) suppressRestoreClick = false;
+    handle.setPointerCapture(event.pointerId);
     host.style.left = rect.left + "px";
     host.style.top = rect.top + "px";
     host.style.right = "auto";
     host.style.bottom = "auto";
-  });
-  dragHandle.addEventListener("pointermove", (event) => {
+  }
+
+  function moveDrag(event) {
     if (!drag || event.pointerId !== drag.pointerId) return;
+    if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 4) {
+      drag.moved = true;
+      if (drag.isMini) suppressRestoreClick = true;
+    }
     const maxLeft = Math.max(0, window.innerWidth - host.offsetWidth);
     const maxTop = Math.max(0, window.innerHeight - host.offsetHeight);
     host.style.left = Math.min(maxLeft, Math.max(0, event.clientX - drag.offsetX)) + "px";
     host.style.top = Math.min(maxTop, Math.max(0, event.clientY - drag.offsetY)) + "px";
-  });
+  }
+
   function endDrag(event) {
     if (drag && event.pointerId === drag.pointerId) drag = null;
   }
-  dragHandle.addEventListener("pointerup", endDrag);
-  dragHandle.addEventListener("pointercancel", endDrag);
+
+  const dragHandle = $("#drag-handle");
+  const miniHandle = $("#restore-button");
+  for (const handle of [dragHandle, miniHandle]) {
+    handle.addEventListener("pointerdown", (event) => startDrag(event, handle, handle === miniHandle));
+    handle.addEventListener("pointermove", moveDrag);
+    handle.addEventListener("pointerup", endDrag);
+    handle.addEventListener("pointercancel", endDrag);
+  }
+
+  miniHandle.addEventListener("click", () => {
+    if (suppressRestoreClick) {
+      suppressRestoreClick = false;
+      return;
+    }
+    host.classList.remove("hidden");
+    host.style.width = "min(310px,calc(100vw - 24px))";
+  });
 
   window.addEventListener("resize", () => {
     if (!host.isConnected || host.classList.contains("hidden")) return;
