@@ -16,6 +16,7 @@ All notable project changes will be recorded here.
 ### Changed
 - Switched the active development priority from Firefox Android to Chrome Desktop at the user's request.
 - Reused the existing Element Picker and floating panel as shared content scripts.
+- Refined the floating panel header: compact minimize icon, simplified StudentFlow title, bottom-right version label, and Inter-first typography.
 
 ### Paused
 - Firefox Android package validation and on-device testing are paused until the Chrome Desktop workflow is stable.
