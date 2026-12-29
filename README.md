@@ -38,7 +38,7 @@ This is the first test environment, not yet the minimum supported version for re
 
 The first reusable Element Picker module has been added at `src/content/element-picker.js`, with integration notes and a manual test plan in `docs/element-picker.md`. It can identify page elements, collect selector candidates and table-row context, and intercept the selection click so the inspected control is not activated.
 
-The picker is not yet connected to a floating panel or an installable Firefox Android manifest. It has not yet been tested in Firefox Android or against the live MOEIS DOM. Mozilla's current Firefox for Android guidance recommends Manifest V2 for Android-targeted extensions due to Manifest V3 feature gaps; this is the initial package direction pending validation.
+The Firefox Android starter package now includes a Manifest V2 manifest, a MOEIS-only content script, a movable/minimizable Shadow DOM panel, and Element Picker integration. It has not yet passed `web-ext lint` or been tested on the phone or against the live MOEIS DOM.
 
 ## Platform roadmap
 
@@ -50,7 +50,7 @@ The picker is not yet connected to a floating panel or an installable Firefox An
 - `docs/architecture.md` — system architecture and technical decisions.
 - `docs/development.md` — development workflow and conventions.
 - `docs/roadmap.md` — planned implementation phases.
-- `docs/element-picker.md` — Element Picker behavior and manual test plan.
+- `docs/element-picker.md` — Element Picker behavior and manual test plan.\n- `docs/firefox-android-starter.md` — package setup and Android installation/test instructions.
 - `CHANGELOG.md` — project change history.
 
 ## Privacy and safety
