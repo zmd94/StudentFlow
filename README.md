@@ -7,7 +7,7 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 ## Initial target website
 
 - **MOEIS:** https://moeisins.moe.gov.my
-- **Allowed origin:** \`https://moeisins.moe.gov.my\`
+- **Allowed origin:** `https://moeisins.moe.gov.my`
 - Initial host access is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
 
 ## Initial Android test environment
@@ -16,7 +16,7 @@ The first development target is **Firefox for Android**. Chrome Desktop support 
 - Android **16**.
 - GeckoView **162.0.2**.
 
-The prototype manifest currently sets Android \`strict_min_version\` to \`162.0\` so compatibility linting is evaluated against the user's test environment. This is a development baseline, not a final public release support policy.
+The prototype manifest currently sets Android `strict_min_version` to `162.0` so compatibility linting is evaluated against the user's test environment. This is a development baseline, not a final public release support policy.
 
 ## Planned capabilities
 
@@ -36,16 +36,16 @@ The prototype manifest currently sets Android \`strict_min_version\` to \`162.0\
 
 **Status: Firefox Android starter prototype**
 
-The repository now contains a Manifest V2 package, an exact-origin MOEIS content script, a movable/minimizable Shadow DOM floating panel, and Element Picker integration. The prototype has not yet passed \`web-ext lint\` or been tested on the phone or against the live MOEIS DOM.
+The repository now contains a Manifest V2 package, an exact-origin MOEIS content script, a movable/minimizable Shadow DOM floating panel, and Element Picker integration. The prototype has not yet passed `web-ext lint` or been tested on the phone or against the live MOEIS DOM.
 
 ## Repository guide
 
-- \`docs/architecture.md\` — system architecture and technical decisions.
-- \`docs/development.md\` — development workflow and conventions.
-- \`docs/roadmap.md\` — planned implementation phases.
-- \`docs/element-picker.md\` — Element Picker behavior and manual test plan.
-- \`docs/firefox-android-starter.md\` — package setup and Android installation/test instructions.
-- \`CHANGELOG.md\` — project change history.
+- `docs/architecture.md` — system architecture and technical decisions.
+- `docs/development.md` — development workflow and conventions.
+- `docs/roadmap.md` — planned implementation phases.
+- `docs/element-picker.md` — Element Picker behavior and manual test plan.
+- `docs/firefox-android-starter.md` — package setup and Android installation/test instructions.
+- `CHANGELOG.md` — project change history.
 
 ## Privacy and safety
 
