@@ -3,7 +3,7 @@
 ## Phase 0 — Project foundation
 
 - [x] Create the GitHub repository and initial documentation.
-- [x] Identify the initial target origin: \`https://moeisins.moe.gov.my\`.
+- [x] Identify the initial target origin: `https://moeisins.moe.gov.my`.
 - [x] Define the MOEIS staging workflow and manual final-submit rule.
 - [x] Confirm that checked rows and selected class dropdown values persist after clearing the search field.
 - [x] Define that the TETAPAN MURID modal must remain open; automation must not press KEMBALI or the modal close X.
@@ -20,7 +20,7 @@
 - [x] Build the initial Shadow DOM floating panel.
 - [x] Implement drag, minimize, and restore controls.
 - [x] Connect Element Picker to the floating panel.
-- [ ] Run \`web-ext lint\` and resolve compatibility findings.
+- [ ] Run `web-ext lint` and resolve compatibility findings.
 - [ ] Test panel visibility and interaction on Firefox for Android 162.0.2 / Android 16.
 - [ ] Test picking a textbox, button, checkbox, and dropdown on MOEIS.
 - [ ] Validate selector stability and table-row context on the live MOEIS page.
@@ -78,4 +78,4 @@
 
 ## Current status
 
-The Firefox Android starter prototype is committed to GitHub. The manifest is valid JSON and targets only the approved MOEIS origin. The package includes the floating panel and Element Picker integration. No \`web-ext lint\` or on-device test has yet been run; those are the next validation steps.
+The Firefox Android starter prototype is committed to GitHub. The manifest is valid JSON and targets only the approved MOEIS origin. The package includes the floating panel and Element Picker integration. No `web-ext lint` or on-device test has yet been run; those are the next validation steps.
