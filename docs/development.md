@@ -2,7 +2,7 @@
 
 ## Current stage
 
-StudentFlow is in the planning and repository-foundation stage. Firefox for Android is the first implementation target. The initial target origin is `https://moeisins.moe.gov.my`. No website-specific automation has been implemented yet.
+StudentFlow is in the planning and repository-foundation stage. Firefox for Android is the first implementation target. The initial target origin is `https://moeisins.moe.gov.my`. The intended MOEIS workflow is to search students, select matching rows, set their class dropdowns, and leave the final submission button for the user. No website-specific automation has been implemented yet.
 
 ## Development principles
 
@@ -12,6 +12,9 @@ StudentFlow is in the planning and repository-foundation stage. Firefox for Andr
 - Keep MOEIS-specific selectors and action definitions in a separate configuration layer.
 - Restrict initial host access to the exact HTTPS origin `https://moeisins.moe.gov.my`; do not add wildcard domains or sibling hosts without a reviewed need.
 - Recheck the active URL before every workflow and sensitive action.
+- Use one Element Picker for all supported interactive elements.
+- Scope repeated row controls to the verified student row; never select the first checkbox or dropdown globally.
+- Never automate the final MOEIS **Tetapan Kelas** submission button.
 - Prefer small, testable modules over one large content script.
 - Use descriptive English commit messages.
 - Document important architectural decisions in `docs/architecture.md`.
@@ -27,7 +30,8 @@ src/
     queue-manager.js
     search-engine.js
     matching-engine.js
-    action-engine.js
+    element-picker.js
+    staging-engine.js
     report-manager.js
   browser/
     firefox-adapter.js
@@ -51,16 +55,17 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 
 ## Initial development workflow
 
-1. Confirm the target website and authorized workflow. The initial origin is confirmed; exact page paths and action sequence remain to be documented.
-2. Inspect the approved MOEIS page structure and identify stable selectors.
+1. Confirm the target website and authorized workflow. The target origin and manual final-submit rule are confirmed.
+2. Inspect the approved MOEIS page structure and identify stable selectors with Element Picker.
 3. Confirm the minimum Firefox Android version and required WebExtensions APIs.
 4. Choose and document the manifest/background approach.
 5. Build the floating panel prototype on an allowlisted test page.
-6. Implement Excel import and record validation.
-7. Implement search and strict match verification.
-8. Add one reviewed action at a time, with success checks.
-9. Add Google Sheets authorization and import.
-10. Test pause, stop, recovery, and reporting.
+6. Implement Excel import and record validation for IC, full name, and target class.
+7. Implement IC-first search and exact full-name fallback.
+8. Verify a unique student row, tick its checkbox, and select the target class in that same row.
+9. Clear the search field and test whether the staged selection and class value persist.
+10. Add Google Sheets authorization and import.
+11. Test pause, stop, recovery, staged-state tracking, and reporting.
 
 ## Testing expectations
 
@@ -71,6 +76,8 @@ Later, Chrome-specific manifest and adapter files can be added without changing 
 - Test slow loading, missing elements, navigation, and unexpected dialogs.
 - Verify that disallowed URLs never activate the panel or automation.
 - Verify that redirects outside the approved origin do not activate automation.
+- Verify that checkbox selection and class dropdown values remain set after clearing search, table redraws, and pagination. Do not assume this behavior from screenshots.
+- Verify that the final **Tetapan Kelas** button is never clicked by StudentFlow.
 - Use synthetic student data during development.
 - Never use real student identity data in screenshots, test fixtures, or public issue reports.
 
@@ -80,9 +87,10 @@ Use concise English commit messages, for example:
 
 - `docs: define initial project architecture`
 - `feat: add floating panel shell`
+- `feat: add MOEIS element picker`
 - `fix: prevent duplicate action execution`
 - `test: cover student identity matching`
 
 ## Safety rule
 
-Do not enable unattended record-changing actions until the target website, selectors, action sequence, authorization, and confirmation behavior have been reviewed and tested.
+StudentFlow may prepare the selected rows and class values, but it must not submit the final MOEIS operation. The user reviews the staged list and manually presses the final button.
