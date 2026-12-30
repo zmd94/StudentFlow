@@ -98,14 +98,30 @@
     } else if (!hasValidSession) {
       processReadiness.textContent = "● Data belum sedia";
       processReadiness.className = "ready waiting";
-      processMessage.textContent = "Jadual MOEIS dikesan. Lengkapkan dan simpan data serta nama kelas dalam StudentFlow.";
+      processMessage.textContent = "Jadual MOEIS dikesan, tetapi tiada dataset sesi tersimpan yang sah. Buka TETAPAN dan muatkan serta semak sumber data.";
     } else {
       processReadiness.textContent = "● Sedia";
       processReadiness.className = "ready";
-      processMessage.textContent = "Modal dan jadual murid dikesan. Sedia menunggu arahan pengguna.";
+      processMessage.textContent = `Data sesi tersimpan disahkan: ${savedSession.records.length} rekod murid. Modal dan jadual MOEIS dikesan; sedia menunggu arahan pengguna.`;
     }
     processRun.disabled = !(isModalReady && hasValidSession && !isProcessing);
     processPause.disabled = !isProcessing;
+  }
+
+  function isValidStoredSession(settings, session) {
+    if (!settings || !session) return false;
+    const targetClass = typeof settings.targetClass === "string" ? settings.targetClass.trim() : "";
+    if (!targetClass || settings.dataValidated !== true) return false;
+    if (session.ready !== true || session.targetClass !== targetClass) return false;
+    if (!Array.isArray(session.records) || session.records.length === 0) return false;
+    if (settings.recordCount !== session.records.length) return false;
+    return session.records.every((record) =>
+      record &&
+      typeof record.name === "string" &&
+      record.name.trim().length > 0 &&
+      typeof record.ic === "string" &&
+      (record.bil === undefined || typeof record.bil === "string")
+    );
   }
 
   async function refreshStartAvailability() {
@@ -113,10 +129,10 @@
       const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
       const settings = saved.studentFlowSettings;
       const session = saved.studentFlowSession;
-      hasValidSession = Boolean(settings?.targetClass?.trim() && session?.ready && session?.records?.length && session.targetClass === settings.targetClass);
+      hasValidSession = isValidStoredSession(settings, session);
       savedSession = hasValidSession ? session : null;
       processCount.textContent = `0 / ${hasValidSession ? session.records.length : 0}`;
-      processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass : "—"}`;
+      processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
         processPanel.style.display = "";
