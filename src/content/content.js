@@ -145,7 +145,7 @@
       isComplete = Boolean(hasValidSession && remaining === 0);
       processCount.textContent = isComplete ? "0 / 0" : `${remaining} / ${remaining}`;
       processFill.style.width = isComplete ? "100%" : "0%";
-      processRun.textContent = isComplete ? "✓ SELESAI" : (remaining < session.records.length ? "↻ ULANG" : "▶ MULA");
+      processRun.textContent = isComplete ? "✓ SELESAI" : (session.records.some((record) => record.status === "BELUM DIJUMPAI" || record.status === "DIJUMPAI") ? "↻ ULANG" : "▶ MULA");
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
@@ -295,7 +295,7 @@
               const sourceIndex = event.sourceIndex;
               const report = event.report || {};
               if (Number.isInteger(sourceIndex) && savedSession.records[sourceIndex]) {
-                savedSession.records[sourceIndex].status = report.status === "staged" ? "DIJUMPAI" : "BELUM DIJUMPAI";
+                savedSession.records[sourceIndex].status = report.status === "staged" || (report.status === "skipped" && report.reason === "class_mismatch") ? "DIJUMPAI" : "BELUM DIJUMPAI";
                 void persistSession().catch((error) => {
                   processMessage.textContent = "Amaran: status gagal disimpan. " + String(error?.message || error);
                 });
