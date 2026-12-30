@@ -328,6 +328,21 @@
     }
   });
 
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== "local" || !changes.studentFlowSession || !validatedRecords) return;
+    const nextSession = changes.studentFlowSession.newValue;
+    if (!nextSession?.ready || !Array.isArray(nextSession.records) || nextSession.records.length !== validatedRecords.length) return;
+    validatedRecords = nextSession.records.map((record) => ({ ...record, status: record.status || "BELUM BERMULA" }));
+    savedSession = nextSession;
+    renderPreview(validatedRecords);
+    const foundCount = validatedRecords.filter((record) => record.status === "DIJUMPAI").length;
+    const pendingCount = validatedRecords.length - foundCount;
+    const summary = $("#validation-summary");
+    summary.hidden = false;
+    summary.className = "validation-summary success";
+    summary.textContent = `Status dikemaskini: ${foundCount} dijumpai · ${pendingCount} belum dijumpai/bermula daripada ${validatedRecords.length} murid.`;
+  });
+
   updateSourcePanel();
   loadSettings().catch((error) => {
     status.textContent = "Gagal memuatkan tetapan: " + (error?.message || "Ralat tidak diketahui.");
