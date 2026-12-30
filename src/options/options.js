@@ -222,7 +222,8 @@
       return;
     }
 
-    let valid = 0;
+    let nameReady = 0;
+    let withIC = 0;
     let missingIC = 0;
     let missingName = 0;
     let duplicateIC = 0;
@@ -244,7 +245,8 @@
       }
       if (!ic) missingIC += 1;
       if (!name) missingName += 1;
-      if (ic && name) valid += 1;
+      if (name) nameReady += 1;
+      if (ic && name) withIC += 1;
 
       if (ic) {
         const key = ic.replace(/\s+/g, "");
@@ -264,10 +266,10 @@
     if (numericIC) warnings.push("Sebahagian IC disimpan sebagai nombor tanpa format paparan; sifar di hadapan mungkin telah hilang dalam fail asal.");
     if (duplicateIC) warnings.push(`${duplicateIC} nombor IC berulang dikesan; rekod ini tidak boleh dipilih secara automatik tanpa semakan.`);
 
-    result.className = warnings.length || missingIC || missingName ? "validation-summary warning" : "validation-summary success";
+    result.className = warnings.length || missingName ? "validation-summary warning" : "validation-summary success";
     result.textContent = [
-      `Semakan selesai: ${valid} baris mempunyai IC dan nama.`,
-      `${missingIC} baris tanpa IC; ${missingName} baris tanpa nama; ${blankRows} baris kosong.`,
+      `Semakan selesai: ${nameReady} baris mempunyai nama untuk diproses; ${withIC} daripadanya turut mempunyai IC.`,
+      `${missingIC} baris tanpa IC (akan menggunakan carian nama); ${missingName} baris tanpa nama; ${blankRows} baris kosong.`,
       `${duplicateIC} nombor IC berulang.`,
       ...warnings
     ].join(" ");
