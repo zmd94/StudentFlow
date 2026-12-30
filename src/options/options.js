@@ -46,10 +46,120 @@
   }
 
   sourceInputs.forEach((input) => input.addEventListener("change", updateSourcePanel));
+  let workbook = null;
+
+  function cellDisplayValue(cell) {
+    if (!cell) return "";
+    return String(XLSX.utils.format_cell(cell) || "").trim();
+  }
+
+  function currentSheet() {
+    if (!workbook) return null;
+    return workbook.Sheets[$("#worksheet-select").value];
+  }
+
+  function inspectWorksheet() {
+    const sheet = currentSheet();
+    const headerRow = Math.max(1, Number.parseInt($("#header-row").value, 10) || 1);
+    const summary = $("#workbook-summary");
+    const preview = $("#header-preview");
+    if (!sheet || !sheet["!ref"]) {
+      summary.textContent = "Helaian ini kosong atau tidak mempunyai julat data.";
+      preview.hidden = true;
+      return;
+    }
+
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+    const rowIndex = headerRow - 1;
+    if (rowIndex < range.s.r || rowIndex > range.e.r) {
+      summary.textContent = "Baris pengepala berada di luar julat data helaian.";
+      preview.hidden = true;
+      return;
+    }
+
+    const headers = [];
+    for (let col = range.s.c; col <= range.e.c; col += 1) {
+      const address = XLSX.utils.encode_cell({ r: rowIndex, c: col });
+      const title = cellDisplayValue(sheet[address]);
+      if (title) headers.push({ title, column: XLSX.utils.encode_col(col) });
+    }
+
+    let dataRows = 0;
+    for (let row = rowIndex + 1; row <= range.e.r; row += 1) {
+      const hasValue = Array.from({ length: range.e.c - range.s.c + 1 }, (_, offset) => {
+        const address = XLSX.utils.encode_cell({ r: row, c: range.s.c + offset });
+        return cellDisplayValue(sheet[address]) !== "";
+      }).some(Boolean);
+      if (hasValue) dataRows += 1;
+    }
+
+    summary.textContent = headers.length
+      ? `Helaian: ${$("#worksheet-select").value} · ${headers.length} lajur dikesan · ${dataRows} baris data`
+      : "Tiada tajuk lajur dikesan pada baris pengepala yang dipilih.";
+
+    preview.hidden = headers.length === 0;
+    preview.replaceChildren();
+    if (headers.length) {
+      const heading = document.createElement("strong");
+      heading.textContent = "Tajuk lajur dikesan";
+      preview.append(heading);
+      const list = document.createElement("div");
+      list.className = "header-list";
+      headers.forEach(({ title, column }) => {
+        const item = document.createElement("span");
+        item.textContent = `${column}: ${title}`;
+        list.append(item);
+      });
+      preview.append(list);
+    }
+  }
+
+  async function readExcelFile(file) {
+    workbook = null;
+    $("#worksheet-select").disabled = true;
+    $("#header-row").disabled = true;
+    $("#worksheet-select").replaceChildren(new Option("Membaca fail...", ""));
+    $("#header-preview").hidden = true;
+    $("#workbook-summary").textContent = "Sedang membaca fail secara lokal...";
+    if (!file) {
+      $("#file-name").textContent = "Tiada fail dipilih.";
+      $("#workbook-summary").textContent = "Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.";
+      $("#worksheet-select").replaceChildren(new Option("Pilih fail Excel dahulu", ""));
+      return;
+    }
+
+    $("#file-name").textContent = file.name;
+    if (!/\.xlsx$/i.test(file.name)) {
+      $("#workbook-summary").textContent = "Format fail tidak disokong. Pilih fail .xlsx.";
+      return;
+    }
+    if (typeof XLSX === "undefined") {
+      $("#workbook-summary").textContent = "Pustaka Excel tidak berjaya dimuatkan. Muat semula halaman tetapan.";
+      return;
+    }
+
+    try {
+      const bytes = await file.arrayBuffer();
+      workbook = XLSX.read(bytes, { type: "array", cellNF: true, cellText: true, cellDates: false });
+      if (!workbook.SheetNames.length) throw new Error("Fail tidak mengandungi helaian.");
+      const select = $("#worksheet-select");
+      select.replaceChildren(...workbook.SheetNames.map((name) => new Option(name, name)));
+      select.disabled = false;
+      $("#header-row").disabled = false;
+      $("#header-row").value = "1";
+      inspectWorksheet();
+    } catch (error) {
+      workbook = null;
+      $("#workbook-summary").textContent = "Gagal membaca fail Excel: " + (error?.message || "Format fail tidak sah.");
+      $("#worksheet-select").replaceChildren(new Option("Fail tidak dapat dibaca", ""));
+    }
+  }
+
   $("#excel-file").addEventListener("change", () => {
-    const file = $("#excel-file").files[0];
-    $("#file-name").textContent = file ? file.name : "Tiada fail dipilih.";
+    readExcelFile($("#excel-file").files[0]);
   });
+  $("#worksheet-select").addEventListener("change", inspectWorksheet);
+  $("#header-row").addEventListener("change", inspectWorksheet);
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
