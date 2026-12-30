@@ -468,14 +468,23 @@
     handle.addEventListener("pointercancel", endDrag);
   }
 
-  miniHandle.addEventListener("click", () => {
+  miniHandle.addEventListener("click", async () => {
     if (suppressRestoreClick) { suppressRestoreClick = false; return; }
+    try {
+      const saved = await chrome.storage.local.get("studentFlowElementPickerEnabled");
+      elementPickerEnabled = saved.studentFlowElementPickerEnabled === true;
+    } catch {
+      elementPickerEnabled = false;
+    }
     miniHandle.style.display = "none";
     host.classList.remove("hidden");
     host.style.width = "min(310px,calc(100vw - 24px))";
     processPanel.classList.add("visible");
     processPanel.style.display = elementPickerEnabled ? "none" : "block";
     $(".panel").style.display = elementPickerEnabled ? "block" : "none";
+    $("#process-close").style.display = elementPickerEnabled ? "" : "none";
+    if (elementPickerEnabled) activateElementPicker();
+    else if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
   });
 
   window.addEventListener("resize", () => {
