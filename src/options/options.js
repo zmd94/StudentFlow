@@ -4,6 +4,7 @@
   const form = $("#settings-form");
   const status = $("#status");
   const saveButton = $("#save-button");
+  const elementPickerToggle = $("#element-picker-enabled");
   const sourceInputs = [...document.querySelectorAll('input[name="sourceType"]')];
   let workbook = null;
   let validatedRecords = null;
@@ -242,6 +243,7 @@
     const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
     savedSettings = saved.studentFlowSettings || null;
     savedSession = saved.studentFlowSession || null;
+    elementPickerToggle.checked = saved.studentFlowElementPickerEnabled === true;
 
     if (savedSettings) {
       $("#target-class").value = savedSettings.targetClass || "";
@@ -278,6 +280,18 @@
       status.textContent = "Nama kelas tersimpan dimuatkan. Tiada dataset sesi yang sah; muatkan dan semak sumber data untuk memulakan sesi baharu.";
     }
   }
+
+  elementPickerToggle.addEventListener("change", async () => {
+    try {
+      await chrome.storage.local.set({ studentFlowElementPickerEnabled: elementPickerToggle.checked });
+      status.textContent = elementPickerToggle.checked
+        ? "Element Picker diaktifkan."
+        : "Element Picker dinyahaktifkan.";
+    } catch (error) {
+      elementPickerToggle.checked = !elementPickerToggle.checked;
+      status.textContent = "Tetapan Element Picker gagal disimpan: " + (error?.message || "Ralat tidak diketahui.");
+    }
+  });
 
   sourceInputs.forEach((input) => input.addEventListener("change", updateSourcePanel));
   $("#excel-file").addEventListener("change", () => readExcelFile($("#excel-file").files[0]));
