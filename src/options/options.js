@@ -97,6 +97,20 @@
       ? `Helaian: ${$("#worksheet-select").value} · ${headers.length} lajur dikesan · ${dataRows} baris data`
       : "Tiada tajuk lajur dikesan pada baris pengepala yang dipilih.";
 
+    if (headers.length) {
+      const normalizedTitles = headers.map(({ title }) => normalizedHeader(title));
+      const icCandidates = ["IC", "NO IC", "NO. IC", "NO KP", "NO. KP", "NOKP", "NO KAD PENGENALAN"];
+      const nameCandidates = ["NAMA", "NAMA MURID", "NAMA PENUH", "FULL NAME"];
+      if (!$("#ic-column").value.trim()) {
+        const match = icCandidates.find((candidate) => normalizedTitles.includes(candidate));
+        if (match) $("#ic-column").value = headers.find(({ title }) => normalizedHeader(title) === match).title;
+      }
+      if (!$("#name-column").value.trim()) {
+        const match = nameCandidates.find((candidate) => normalizedTitles.includes(candidate));
+        if (match) $("#name-column").value = headers.find(({ title }) => normalizedHeader(title) === match).title;
+      }
+    }
+
     preview.hidden = headers.length === 0;
     preview.replaceChildren();
     if (headers.length) {
@@ -124,13 +138,11 @@
     $("#header-preview").hidden = true;
     $("#workbook-summary").textContent = "Sedang membaca fail secara lokal...";
     if (!file) {
-      $("#file-name").textContent = "Tiada fail dipilih.";
-      $("#workbook-summary").textContent = "Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.";
+        $("#workbook-summary").textContent = "Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.";
       $("#worksheet-select").replaceChildren(new Option("Pilih fail Excel dahulu", ""));
       return;
     }
 
-    $("#file-name").textContent = file.name;
     if (!/\.xlsx$/i.test(file.name)) {
       $("#workbook-summary").textContent = "Format fail tidak disokong. Pilih fail .xlsx.";
       return;
