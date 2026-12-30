@@ -157,11 +157,13 @@ Staging is deliberately separate from final submission.
 
 For each uniquely matched row, StudentFlow:
 
-- Selects that row's checkbox.
-- Changes that row's **PENETAPAN KELAS** dropdown to the target class.
-- Verifies both values after the interaction.
+- Reads the class name already selected automatically by MOEIS in that row.
+- Compares it with the saved StudentFlow target class.
+- If the class does not match, skips the student without changing the dropdown or checkbox.
+- If the class matches, selects only that row's checkbox.
+- Verifies that the checkbox is selected and the displayed class still matches.
 - Clears the search using the search field's clear control or a verified input-clearing action.
-- Leaves previously staged checkbox and class selections intact, as confirmed by the user.
+- Leaves previously staged checkbox selections intact, as confirmed by the user.
 - Does not activate the final **Tetapan Kelas** button.
 
 The user has manually confirmed that checkbox selections and per-row dropdown values remain after clearing the search field, including when using the **X inside the search field**. This behavior is therefore treated as a confirmed MOEIS workflow property, based on the user's observation.
