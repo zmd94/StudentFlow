@@ -40,7 +40,7 @@
     '<div class="actions"><button class="pick" id="pick-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>SEMULA</button></div>',
     '<div class="foot"><span class="version">v0.1.0</span></div></div></section>',
     '<button class="mini" id="restore-button" type="button" aria-label="Buka StudentFlow">SF</button>',
-    '<section class="process-panel" id="process-panel" aria-label="StudentFlow Proses"><div class="header" id="process-drag"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="process-settings" type="button" aria-label="Tetapan" title="Tetapan">⚙</button><button class="min" id="process-min" type="button" aria-label="Minimakan" title="Minimakan">−</button><button class="close" id="process-close" type="button" aria-label="Tutup tetingkap proses" title="Tutup">×</button></div></div><div class="process-body"><div class="process-topline"><span class="class-name" id="process-class">KELAS: —</span><span class="ready">● Sedia</span></div><p class="progress-label">KEMAJUAN PROSES</p><div class="progress-count" id="progress-count">0 / 0</div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><p class="process-message" id="process-message">Menunggu arahan pengguna.</p><div class="process-actions"><button class="run" id="process-run" type="button">▶ MULA</button><button class="pause" id="process-pause" type="button" disabled>Ⅱ PAUSE</button></div></div></section>'
+    '<section class="process-panel" id="process-panel" aria-label="StudentFlow Proses"><div class="header" id="process-drag"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="process-settings" type="button" aria-label="Tetapan" title="Tetapan">⚙</button><button class="min" id="process-min" type="button" aria-label="Minimakan" title="Minimakan">−</button><button class="close" id="process-close" type="button" aria-label="Tutup tetingkap proses" title="Tutup">×</button></div></div><div class="process-body"><div class="process-topline"><span class="class-name" id="process-class">KELAS: —</span><span class="ready unavailable" id="process-readiness" role="status" aria-live="polite">● Menunggu modal</span></div><p class="progress-label">KEMAJUAN PROSES</p><div class="progress-count" id="progress-count">0 / 0</div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><p class="process-message" id="process-message">Menunggu arahan pengguna.</p><div class="process-actions"><button class="run" id="process-run" type="button">▶ MULA</button><button class="pause" id="process-pause" type="button" disabled>Ⅱ PAUSE</button></div></div></section>'
   ].join("");
 
   const $ = (selector) => shadow.querySelector(selector);
@@ -52,36 +52,107 @@
   const processMessage = $("#process-message");
   const processStatus = $("#process-message");
   const processClass = $("#process-class");
+  const processReadiness = $("#process-readiness");
+  const processRun = $("#process-run");
+  const processPause = $("#process-pause");
   let savedSession = null;
+  let hasValidSession = false;
+  let isModalReady = false;
+  let isProcessing = false;
   let pickerActive = false;
+  let availabilityTimer = null;
+
+  function isVisible(element) {
+    if (!element || !element.isConnected || element.getClientRects().length === 0) return false;
+    const style = window.getComputedStyle(element);
+    return style.display !== "none" && style.visibility !== "hidden";
+  }
+
+  function detectStudentModal() {
+    const modal = document.querySelector("#modalTetapanMurid");
+    const modalOpen = Boolean(modal && modal.classList.contains("show") && isVisible(modal));
+    if (!modalOpen) return { modalOpen: false, tableReady: false };
+n    const table = modal.querySelector("#tblsenarai");
+    const wrapper = modal.querySelector("#tblsenarai_wrapper");
+    const info = modal.querySelector("#tblsenarai_info");
+    const searchInput = modal.querySelector("#tblsenarai_wrapper .dt-search input[type=\"search\"]");
+    const tableReady = Boolean(isVisible(table) && isVisible(wrapper) && isVisible(info) && isVisible(searchInput));
+    return { modalOpen: true, tableReady };
+  }
+
+  function updateProcessAvailability() {
+    const detected = detectStudentModal();
+    isModalReady = detected.modalOpen && detected.tableReady;
+    if (!detected.modalOpen) {
+      processReadiness.textContent = "● Menunggu modal";
+      processReadiness.className = "ready unavailable";
+      processMessage.textContent = "Buka modal TETAPAN MURID untuk mengaktifkan proses.";
+      if (isProcessing) {
+        isProcessing = false;
+        processMessage.textContent = "Modal TETAPAN MURID ditutup. Proses dihentikan dengan selamat.";
+      }
+    } else if (!detected.tableReady) {
+      processReadiness.textContent = "● Mengesan jadual";
+      processReadiness.className = "ready waiting";
+      processMessage.textContent = "Modal dikesan. Menunggu jadual dan maklumat carian murid...";
+    } else if (!hasValidSession) {
+      processReadiness.textContent = "● Data belum sedia";
+      processReadiness.className = "ready waiting";
+      processMessage.textContent = "Jadual MOEIS dikesan. Lengkapkan dan simpan data serta nama kelas dalam StudentFlow.";
+    } else {
+      processReadiness.textContent = "● Sedia";
+      processReadiness.className = "ready";
+      processMessage.textContent = "Modal dan jadual murid dikesan. Sedia menunggu arahan pengguna.";
+    }
+    processRun.disabled = !(isModalReady && hasValidSession && !isProcessing);
+    processPause.disabled = !isProcessing;
+  }
 
   async function refreshStartAvailability() {
     try {
       const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
       const settings = saved.studentFlowSettings;
       const session = saved.studentFlowSession;
-      const ready = Boolean(settings?.targetClass?.trim() && session?.ready && session?.records?.length && session.targetClass === settings.targetClass);
-      savedSession = ready ? session : null;
-      processCount.textContent = `0 / ${ready ? session.records.length : 0}`;
-      processClass.textContent = `KELAS: ${ready ? settings.targetClass : "—"}`;
-      if (ready) {
+      hasValidSession = Boolean(settings?.targetClass?.trim() && session?.ready && session?.records?.length && session.targetClass === settings.targetClass);
+      savedSession = hasValidSession ? session : null;
+      processCount.textContent = `0 / ${hasValidSession ? session.records.length : 0}`;
+      processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass : "—"}`;
+      if (hasValidSession) {
         processPanel.classList.add("visible");
         processPanel.style.display = "";
         $(".panel").style.display = "none";
         host.classList.remove("hidden");
         host.style.width = "min(310px,calc(100vw - 24px))";
-        processMessage.textContent = "Status: Menunggu untuk dimulakan.";
-        status.textContent = "Tetapan disimpan. Tetingkap PROSES telah dibuka.";
       } else {
         processPanel.classList.remove("visible");
         processPanel.style.display = "none";
         $(".panel").style.display = "";
         activateElementPicker();
       }
+      updateProcessAvailability();
     } catch {
+      hasValidSession = false;
+      savedSession = null;
+      updateProcessAvailability();
       status.textContent = "Status tetapan tidak dapat dibaca. Buka semula Tetapan StudentFlow.";
     }
   }
+
+  function scheduleAvailabilityRefresh() {
+    if (availabilityTimer !== null) window.clearTimeout(availabilityTimer);
+    availabilityTimer = window.setTimeout(() => {
+      availabilityTimer = null;
+      updateProcessAvailability();
+    }, 100);
+  }
+
+  const modalObserver = new MutationObserver(scheduleAvailabilityRefresh);
+  modalObserver.observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["class", "style", "hidden", "aria-hidden"]
+  });
 
   refreshStartAvailability();
   chrome.storage.onChanged.addListener((changes, areaName) => {
@@ -105,12 +176,15 @@
       if (chrome.runtime.lastError || !response?.ok) processMessage.textContent = "Status: Tetapan tidak dapat dibuka. Cuba semula.";
     });
   });
-  $("#process-run").addEventListener("click", () => {
-    if (!savedSession?.records?.length) return;
-    processMessage.textContent = "Status: Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
+  processRun.addEventListener("click", () => {
+    updateProcessAvailability();
+    if (processRun.disabled || !savedSession?.records?.length) return;
+    processMessage.textContent = "Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
   });
-  $("#process-pause").addEventListener("click", () => {
-    processStatus.textContent = "Status: Tiada proses automasi sedang berjalan.";
+  processPause.addEventListener("click", () => {
+    if (!isProcessing) return;
+    isProcessing = false;
+    updateProcessAvailability();
   });
 
   function activateElementPicker() {
