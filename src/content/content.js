@@ -145,6 +145,7 @@
       isComplete = Boolean(hasValidSession && remaining === 0);
       processCount.textContent = isComplete ? "0 / 0" : `${remaining} / ${remaining}`;
       processFill.style.width = isComplete ? "100%" : "0%";
+      processRun.textContent = isComplete ? "✓ SELESAI" : (remaining < session.records.length ? "↻ ULANG" : "▶ MULA");
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
