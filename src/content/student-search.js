@@ -83,21 +83,41 @@
         if (settled) return;
         settled = true;
         if (observer) observer.disconnect();
+        if (settleTimer !== null) clearTimeout(settleTimer);
         if (timeoutId !== null) clearTimeout(timeoutId);
         resolve({ ...result, query });
       };
 
+      const table = document.querySelector("#tblsenarai");
+      const tbody = table?.querySelector("tbody");
+      if (!tbody) {
+        finish({ status: "elements_missing", infoText: (info.innerText || info.textContent || "").trim() });
+        return;
+      }
+
+      const readSnapshot = () => ({
+        infoText: (info.innerText || info.textContent || "").replace(/\\s+/g, " ").trim(),
+        rowsText: (tbody.innerText || tbody.textContent || "").replace(/\\s+/g, " ").trim()
+      });
+      const baseline = readSnapshot();
+      let settleTimer = null;
+
+      const checkUpdatedResult = () => {
+        const current = readSnapshot();
+        if (current.infoText === baseline.infoText && current.rowsText === baseline.rowsText) return;
+        const result = readResult(current.infoText);
+        if (result.status === "unverified") return;
+        finish({ ...result, infoText: current.infoText, rowsText: current.rowsText });
+      };
+
       observer = new MutationObserver(() => {
-        const currentText = (info.innerText || info.textContent || "").trim();
-        if (!currentText) return;
-        finish(readResult(currentText));
+        if (settleTimer !== null) clearTimeout(settleTimer);
+        // Wait for DataTables to finish updating both the status text and visible row.
+        settleTimer = setTimeout(checkUpdatedResult, 120);
       });
 
-      observer.observe(info, {
-        childList: true,
-        characterData: true,
-        subtree: true
-      });
+      observer.observe(info, { childList: true, characterData: true, subtree: true });
+      observer.observe(tbody, { childList: true, characterData: true, subtree: true });
 
       timeoutId = setTimeout(() => {
         finish({
