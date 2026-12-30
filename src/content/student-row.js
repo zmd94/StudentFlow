@@ -25,13 +25,21 @@
   function getClassName(row) {
     const cell = row.cells[CLASS_CELL_INDEX];
     if (!cell) return "";
-    const select = cell.querySelector("select");
-    if (select) {
-      const option = select.options[select.selectedIndex];
-      return clean(option ? option.textContent : "");
+
+    // MOEIS uses Select2, backed by a real <select>. Read only its selected option.
+    // Fail closed if the native value or Select2 display is missing or inconsistent.
+    const select = cell.querySelector("select.select2.kelasbaru");
+    if (!select || select.selectedIndex < 0) return "";
+
+    const option = select.options[select.selectedIndex];
+    const selectedText = clean(option?.textContent);
+    const displayedText = clean(cell.querySelector(".select2-selection__rendered")?.textContent);
+
+    if (!selectedText || !displayedText || comparable(selectedText) !== comparable(displayedText)) {
+      return "";
     }
-    const selected = cell.querySelector('[aria-selected="true"], [role="option"][aria-selected="true"]');
-    return clean(selected ? selected.textContent : cell.innerText || cell.textContent);
+
+    return selectedText;
   }
 
   function inspect(record, targetClass) {
