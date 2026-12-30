@@ -30,7 +30,7 @@
     ".details.visible{display:block}.details strong{display:block;margin-bottom:5px}.details pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,monospace;color:#334155}",
     ".mini{display:none;width:52px;height:52px;padding:0;border-radius:50%;background:#173b72;color:#fff;box-shadow:0 5px 18px rgba(15,23,42,.3);font-size:13px;font-weight:700}",
     ".process-panel{display:none;overflow:hidden;border:1px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.24);color:#172033;font:14px/1.4 Inter,Arial,sans-serif}",
-    ".process-panel.visible{display:block}.process-panel .header{cursor:grab}.process-body{padding:15px}.ready{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 9px;border-radius:20px;background:#eaf8ef;color:#18733a;font-size:11px;font-weight:700}.progress-label{margin:0;color:#64748b;font-size:11px;font-weight:650}.progress-count{margin:2px 0 8px;color:#173b72;font-size:30px;font-weight:800;letter-spacing:-1px}.progress-track{height:7px;overflow:hidden;border-radius:8px;background:#e8edf4}.progress-fill{width:0;height:100%;border-radius:8px;background:#1769d2;transition:width .2s}.process-message{min-height:36px;margin:12px 0;color:#475569;font-size:12px}.process-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.process-actions button{min-height:39px}.run{background:#1769d2;color:#fff}.pause{background:#e9eef5;color:#334155}.process-status{margin:11px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:11px}.close{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}"
+    ".process-panel.visible{display:block}.process-panel .header{cursor:grab}.process-body{padding:15px}.ready{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 9px;border-radius:20px;background:#eaf8ef;color:#18733a;font-size:11px;font-weight:700}.progress-label{margin:0;color:#64748b;font-size:11px;font-weight:650}.progress-count{margin:2px 0 8px;color:#173b72;font-size:30px;font-weight:800;letter-spacing:-1px}.progress-track{height:7px;overflow:hidden;border-radius:8px;background:#e8edf4}.progress-fill{width:0;height:100%;border-radius:8px;background:#1769d2;transition:width .2s}.process-message{min-height:36px;margin:12px 0;color:#475569;font-size:12px}.process-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.process-actions button{min-height:39px}.run{background:#1769d2;color:#fff}.pause{background:#e9eef5;color:#334155}.process-status{margin:11px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:11px}.close{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}",
     ":host(.hidden) .panel{display:none}:host(.hidden) .mini{display:block}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#64748b;font-size:10px}.version{margin-left:auto;color:#64748b;font-size:10px;font-weight:500}",
     "</style>",
     '<section class="panel" aria-label="StudentFlow">',
@@ -62,9 +62,23 @@
       const session = saved.studentFlowSession;
       const ready = Boolean(settings?.targetClass?.trim() && session?.ready && session?.records?.length && session.targetClass === settings.targetClass);
       startButton.disabled = !ready;
-      status.textContent = ready
-        ? `Sedia. ${session.records.length} rekod murid dan kelas ${settings.targetClass} telah disimpan.`
-        : "Simpan data yang lulus semakan dan nama kelas di Tetapan untuk mengaktifkan MULA.";
+      savedSession = ready ? session : null;
+      processCount.textContent = `0 / ${ready ? session.records.length : 0}`;
+      if (ready) {
+        processPanel.classList.add("visible");
+        processPanel.style.display = "";
+        host.querySelector(".panel").style.display = "none";
+        host.classList.remove("hidden");
+        host.style.width = "min(310px,calc(100vw - 24px))";
+        processMessage.textContent = "Menunggu arahan pengguna.";
+        processStatus.textContent = "Status: Menunggu untuk dimulakan.";
+        status.textContent = "Tetapan disimpan. Tetingkap PROSES telah dibuka.";
+      } else {
+        processPanel.classList.remove("visible");
+        processPanel.style.display = "none";
+        host.querySelector(".panel").style.display = "";
+        status.textContent = "Simpan data yang lulus semakan dan nama kelas di Tetapan untuk mengaktifkan MULA.";
+      }
     } catch {
       startButton.disabled = true;
       status.textContent = "Status tetapan tidak dapat dibaca. Buka semula Tetapan StudentFlow.";
