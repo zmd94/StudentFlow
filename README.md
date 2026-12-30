@@ -15,7 +15,8 @@
 - **Status rekod:** Paparkan status BELUM BERMULA, DIJUMPAI atau BELUM DIJUMPAI.
 - **PAUSE dan SAMBUNG:** Jeda pemprosesan selepas rekod semasa selesai dan sambung daripada rekod seterusnya dalam halaman yang sama.
 - **Cuba semula:** Rekod yang belum dijumpai boleh diproses semula tanpa mengulangi rekod yang telah ditandakan selesai.
-- **Panel terapung:** Panel boleh dialihkan, diminimumkan dan dipulihkan.
+- **Panel terapung:** Panel boleh dialihkan pada halaman MOEIS.
+- **Paparan panel berasingan:** Checkbox ELEMENT PICKER menentukan panel yang dipaparkan. Apabila ditanda, hanya panel ElementPicker dipaparkan; apabila tidak ditanda, hanya panel proses StudentFlow (MULA) dipaparkan.
 - **Element Picker pilihan:** Pengguna boleh mengaktifkan fungsi pemilihan elemen halaman melalui checkbox ELEMENT PICKER di halaman Tetapan. Secara lalai, fungsi ini tidak aktif.
 
 ## Keperluan dan keserasian
@@ -73,9 +74,10 @@ Data yang dimuatkan daripada sumber baharu akan menggantikan dataset sesi terdah
 
 - Checkbox **ELEMENT PICKER** berada di bahagian kanan atas halaman Tetapan.
 - Secara lalai, checkbox adalah **UNTICK** dan Element Picker tidak aktif.
-- Tandakan checkbox untuk mengaktifkan mod pemilihan elemen pada halaman MOEIS.
+- Tandakan checkbox untuk memaparkan panel **ElementPicker** sahaja dan mengaktifkan mod pemilihan elemen pada halaman MOEIS. Panel proses MULA akan disembunyikan.
 - Klik elemen pada halaman untuk melihat maklumat elemen dan selector yang dikenal pasti.
-- Nyah­tandakan checkbox untuk menyahaktifkan mod tersebut.
+- Nyah­tandakan checkbox untuk menyahaktifkan Element Picker dan memaparkan panel proses **StudentFlow (MULA)** sahaja.
+- Kedua-dua panel tidak dipaparkan serentak. Pertukaran paparan dikawal melalui checkbox ini di halaman Tetapan.
 
 Element Picker ialah alat pemeriksaan elemen halaman. Ia tidak menghantar borang atau menekan kawalan MOEIS yang dipilih.
 
@@ -154,6 +156,23 @@ StudentFlow sedang dibangunkan dan diuji untuk Chrome Desktop. Aliran utama impo
 
 Cadangan, laporan pepijat dan penambahbaikan dialu-alukan melalui [GitHub Issues](https://github.com/zmd94/StudentFlow/issues).
 
+## Privasi dan pengendalian data
+
+StudentFlow direka untuk memproses data murid secara lokal dalam extension Chrome. Perkara berikut menerangkan pengendalian data dalam versi semasa:
+
+- **Data murid dan tetapan:** Dataset, nama kelas sasaran, status pemprosesan dan pilihan Element Picker disimpan menggunakan chrome.storage.local dalam profil Chrome pengguna.
+- **Fail Excel:** Fail .xlsx dibaca dalam halaman Tetapan extension. Kod semasa tidak menghantar fail Excel ke pelayan StudentFlow atau perkhidmatan analitik.
+- **Google Sheets:** Apabila pengguna memilih untuk memuatkan Google Sheets, extension membuat permintaan kepada Google untuk mendapatkan eksport XLSX bagi helaian yang diberikan. Helaian perlu dikongsi sebagai *Anyone with the link — Viewer*. Google mungkin memproses permintaan tersebut mengikut dasar privasinya.
+- **Interaksi MOEIS:** Carian murid dijalankan pada halaman MOEIS yang dibuka dan menggunakan ruangan carian serta jadual MOEIS. Oleh itu, carian diproses oleh portal MOEIS seperti penggunaan portal secara biasa.
+- **Tiada akaun StudentFlow:** Extension tidak memerlukan pendaftaran akaun StudentFlow.
+- **Tiada analitik/telemetri dalam kod semasa:** Kod yang disemak tidak menunjukkan penghantaran dataset murid kepada pelayan pembangun, sistem analitik atau perkhidmatan pihak ketiga selain permintaan eksport Google Sheets yang dimulakan pengguna.
+- **Kebenaran extension:** Extension memerlukan akses kepada laman MOEIS yang disenaraikan dan Google Sheets/Googleusercontent untuk memuatkan helaian. Kebenaran storage digunakan untuk menyimpan tetapan dan sesi secara lokal.
+- **Tanggungjawab pengguna:** Jangan gunakan pautan Google Sheets yang mengandungi maklumat yang tidak sepatutnya dikongsi melalui pautan awam. Lindungi profil Chrome dan peranti daripada akses tanpa kebenaran. Padam data sesi/tetapan daripada storan extension apabila tidak lagi diperlukan melalui kaedah pengurusan data yang disediakan oleh extension atau Chrome.
+
+Maklumat ini menerangkan tingkah laku kod versi semasa dan bukan jaminan untuk versi masa hadapan. Semak semula kod dan kebenaran extension apabila mengemas kini StudentFlow.
+
 ## Lesen
 
-Lesen projek belum ditetapkan. Sehingga fail lesen ditambah, semua hak cipta terpelihara oleh pemilik repositori.
+Repositori ini **belum mempunyai fail lesen (LICENSE)** dan belum menetapkan lesen sumber terbuka. Oleh itu, tiada kebenaran tambahan diberikan untuk menyalin, mengubah suai, mengedarkan atau menerbitkan semula kod ini. Semua hak cipta terpelihara oleh pemilik repositori, tertakluk kepada undang-undang yang berkenaan.
+
+Jika mahu membenarkan penggunaan atau sumbangan pihak lain dengan syarat tertentu, pemilik repositori perlu memilih dan menambah lesen yang sesuai. Kewujudan kod secara terbuka di GitHub sahaja tidak bermaksud kod tersebut berada di bawah lesen sumber terbuka.
