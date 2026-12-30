@@ -19,7 +19,7 @@
     const headers = Array.from(table.querySelectorAll("thead tr:last-child th"));
     const labels = headers.map((cell) => comparable(cell.innerText || cell.textContent));
     const nameIndex = labels.findIndex((label) => /(^|\b)NAMA(\b|$)/.test(label));
-    const icIndex = labels.findIndex((label) => /\b(IC|NO\.?\s*K/?P|NO\.?\s*PENGENALAN)\b/.test(label));
+    const icIndex = labels.findIndex((label) => /\b(IC|NO\.?\s*K\\/?P|NO\.?\s*PENGENALAN)\b/.test(label));
     return { nameIndex, icIndex };
   }
 
