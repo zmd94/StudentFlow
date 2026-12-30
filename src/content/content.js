@@ -59,6 +59,7 @@
   let hasValidSession = false;
   let isModalReady = false;
   let isProcessing = false;
+  let isReady = false;
   let pickerActive = false;
   let availabilityTimer = null;
 
@@ -83,6 +84,7 @@
   function updateProcessAvailability() {
     const detected = detectStudentModal();
     isModalReady = detected.modalOpen && detected.tableReady;
+    isReady = Boolean(isModalReady && hasValidSession);
     if (!detected.modalOpen) {
       processReadiness.textContent = "● Menunggu modal";
       processReadiness.className = "ready unavailable";
@@ -102,10 +104,11 @@
     } else {
       processReadiness.textContent = "● Sedia";
       processReadiness.className = "ready";
-      processMessage.textContent = `Data sesi tersimpan disahkan: ${savedSession.records.length} rekod murid. Modal dan jadual MOEIS dikesan; sedia menunggu arahan pengguna.`;
+      processMessage.textContent = `Data sesi tersimpan disahkan: ${savedSession.records.length} rekod murid. Modal dan jadual MOEIS dikesan.`;
     }
-    processRun.disabled = !(isModalReady && hasValidSession && !isProcessing);
-    processPause.disabled = !isProcessing;
+    // Both controls are available only while the readiness badge is exactly "Sedia".
+    processRun.disabled = !(isReady && !isProcessing);
+    processPause.disabled = !(isReady && isProcessing);
   }
 
   function isValidStoredSession(settings, session) {
@@ -195,11 +198,12 @@
   });
   processRun.addEventListener("click", () => {
     updateProcessAvailability();
-    if (processRun.disabled || !savedSession?.records?.length) return;
+    if (!isReady || processRun.disabled || !savedSession?.records?.length) return;
     processMessage.textContent = "Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
   });
   processPause.addEventListener("click", () => {
-    if (!isProcessing) return;
+    updateProcessAvailability();
+    if (!isReady || processPause.disabled || !isProcessing) return;
     isProcessing = false;
     updateProcessAvailability();
   });
