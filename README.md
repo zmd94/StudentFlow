@@ -1,58 +1,159 @@
 # StudentFlow
 
-StudentFlow is a browser extension project for preparing student class assignments through a guided, multi-step workflow on an explicitly allowed website.
+**StudentFlow** ialah extension Chrome Desktop yang membantu pengguna menyediakan dan menyemak pemilihan murid untuk penetapan kelas di portal **MOEIS**. Extension ini mengautomasi carian dan pemilihan checkbox bagi rekod yang sepadan, manakala tindakan akhir penetapan kelas kekal di bawah kawalan pengguna.
 
-## Current development priority
+> StudentFlow dibangunkan untuk membantu mengurangkan kerja carian dan pemilihan murid secara berulang. Pengguna masih perlu menyemak hasil sebelum membuat penetapan akhir di MOEIS.
 
-**Chrome Desktop is now the active development and test target.** Firefox for Android development is paused and its initial Manifest V2 prototype is preserved under \`platforms/firefox-android/\` for later continuation.
+## Ciri-ciri utama
 
-The root \`manifest.json\` is the Chrome Manifest V3 development manifest. The existing Element Picker and floating panel are shared content-script modules.
+- **Import Excel (.xlsx):** Muat naik senarai murid terus daripada komputer.
+- **Google Sheets:** Muatkan data menggunakan URL Google Sheets yang boleh diakses sebagai *Anyone with the link — Viewer*.
+- **Pratonton dan pengesahan data:** Semak helaian, nama murid, nombor IC dan status sebelum menyimpan sesi.
+- **Carian automatik:** Cari nama penuh terlebih dahulu. Jika tiada padanan nama, StudentFlow akan menggunakan IC jika tersedia.
+- **Pengesahan padanan:** Hanya padanan nama penuh yang tepat dan unik, atau IC yang tepat dan unik, akan dipertimbangkan.
+- **Semakan kelas:** StudentFlow membaca kelas yang telah dipilih secara automatik oleh MOEIS. Checkbox hanya ditandakan jika kelas tersebut sepadan dengan kelas sasaran yang disimpan.
+- **Status rekod:** Paparkan status BELUM BERMULA, DIJUMPAI atau BELUM DIJUMPAI.
+- **PAUSE dan SAMBUNG:** Jeda pemprosesan selepas rekod semasa selesai dan sambung daripada rekod seterusnya dalam halaman yang sama.
+- **Cuba semula:** Rekod yang belum dijumpai boleh diproses semula tanpa mengulangi rekod yang telah ditandakan selesai.
+- **Panel terapung:** Panel boleh dialihkan, diminimumkan dan dipulihkan.
+- **Element Picker pilihan:** Pengguna boleh mengaktifkan fungsi pemilihan elemen halaman melalui checkbox ELEMENT PICKER di halaman Tetapan. Secara lalai, fungsi ini tidak aktif.
 
-## Target website
+## Keperluan dan keserasian
 
-- **MOEIS:** https://moeisins.moe.gov.my
-- **Allowed origin:** \`https://moeisins.moe.gov.my\`
-- The extension is restricted to this exact HTTPS origin. Other domains and subdomains are not included by default.
+- Google Chrome pada komputer desktop.
+- Akses pengguna yang sah ke portal MOEIS.
+- Laman sasaran: https://moeisins.moe.gov.my
+- Extension hanya berjalan pada origin HTTPS yang dibenarkan: `https://moeisins.moe.gov.my`.
 
-## Planned capabilities
+Firefox Android bukan sasaran pembangunan aktif buat masa ini.
 
-- Import student records from Excel files.
-- Read records from Google Sheets with user-authorized access.
-- Search by exact full name first, then by IC when a name match is not found (IC is optional).
-- Use an Element Picker to identify textboxes, checkboxes, dropdowns, and other page controls.
-- Verify the student row before selecting it.
-- Read the MOEIS-selected class and tick only the verified matching student's checkbox when the class matches the saved target.
-- Clear the search and continue through the input list. The user has confirmed that checkbox and dropdown selections remain in place after clearing the search field.
-- Display persistent student statuses (BELUM BERMULA, DIJUMPAI, BELUM DIJUMPAI) and retry only unresolved records.
-- Provide a movable floating panel with minimize/restore controls.
+## Format data murid
 
-**Important:** StudentFlow only stages the selected student rows and class dropdown values. It does not click the final MOEIS **Tetapan Kelas** button. The user reviews the staged results and submits manually. StudentFlow must keep the TETAPAN MURID modal open and must not activate KEMBALI or the modal's top-level X. The X inside the Carian field may be used to clear the search.
+Fail Excel atau helaian Google Sheets perlu menggunakan baris pertama sebagai pengepala lajur.
 
-## Project status
+| BIL | NAMA | IC |
+| --- | --- | --- |
+| 1 | NAMA PENUH MURID | 000000000000 |
+| 2 | NAMA PENUH MURID |  |
 
-**Status: Chrome Desktop starter prototype**
+- **NAMA** — wajib.
+- **IC** — pilihan. Jika tiada, carian nama digunakan.
+- **BIL** — pilihan.
+- Jika terdapat lebih daripada satu helaian dalam fail Excel atau Google Sheets, pilih helaian yang mengandungi senarai murid.
 
-The root package now uses Manifest V3 and loads the shared MOEIS content scripts only on the approved origin. The floating panel and Element Picker are present in the repository, but the Chrome package has not yet been loaded in Chrome or tested against the live MOEIS page.
+Gunakan data contoh/sintetik semasa pembangunan dan pengujian. Jangan kongsi atau muat naik data murid sebenar ke repositori awam.
 
-## Repository guide
+## Pemasangan (Chrome Desktop)
 
-- \`manifest.json\` — Chrome Manifest V3 development package.
-- \`src/content/element-picker.js\` — shared Element Picker.
-- \`src/content/content.js\` — shared floating panel and picker integration.
-- \`platforms/firefox-android/manifest.json\` — preserved Firefox Android Manifest V2 prototype manifest.
-- \`docs/architecture.md\` — system architecture and technical decisions.
-- \`docs/development.md\` — development workflow and conventions.
-- \`docs/roadmap.md\` — implementation phases and current status.
-- \`docs/chrome-desktop-starter.md\` — Chrome installation and test instructions.
-- \`docs/firefox-android-starter.md\` — paused Firefox Android test instructions.
-- \`CHANGELOG.md\` — project change history.
+1. Muat turun atau clone repositori ini ke komputer.
+2. Buka Chrome dan pergi ke `chrome://extensions`.
+3. Aktifkan **Developer mode**.
+4. Klik **Load unpacked**.
+5. Pilih folder utama repositori StudentFlow yang mengandungi `manifest.json`.
+6. Buka atau refresh portal MOEIS.
 
-## Privacy and safety
+Selepas mengemas kini kod daripada GitHub, klik **Reload** pada kad StudentFlow di halaman `chrome://extensions`, kemudian refresh tab MOEIS.
 
-Student identity data is sensitive. The design prioritizes local processing where practical, minimal permissions, explicit website allowlisting, and clear user control. Google Sheets access will use an authorization flow rather than collecting a user's Google password.
+## Cara penggunaan
 
-The extension must not bypass authentication, CAPTCHA, access controls, or website security protections. StudentFlow prepares the MOEIS form but leaves the final submission action to the user.
+### 1. Sediakan data dan kelas sasaran
 
-## License
+1. Buka halaman **Tetapan** melalui ikon gear pada panel StudentFlow.
+2. Pilih **Fail Excel** atau **Google Sheets**.
+3. Untuk Excel, pilih fail `.xlsx`. Untuk Google Sheets, masukkan URL helaian dan klik **MUAT NAIK**.
+4. Jika terdapat beberapa helaian, pilih helaian yang betul.
+5. Klik **SEMAK DATA**.
+6. Semak bahagian **Pratonton Data**. Pastikan nama murid dan IC (jika ada) betul.
+7. Masukkan **Nama kelas** sebagai kelas sasaran.
+8. Klik **SIMPAN TETAPAN**.
 
-A license has not been selected. Until one is added, all rights are reserved by the repository owner.
+Data yang dimuatkan daripada sumber baharu akan menggantikan dataset sesi terdahulu apabila pengguna menyimpan tetapan baharu. Status rekod bagi dataset baharu bermula sebagai **BELUM BERMULA**. Bertukar antara pilihan Fail Excel dan Google Sheets sahaja tidak menggantikan dataset yang telah disimpan.
+
+### 2. Element Picker (pilihan)
+
+- Checkbox **ELEMENT PICKER** berada di bahagian kanan atas halaman Tetapan.
+- Secara lalai, checkbox adalah **UNTICK** dan Element Picker tidak aktif.
+- Tandakan checkbox untuk mengaktifkan mod pemilihan elemen pada halaman MOEIS.
+- Klik elemen pada halaman untuk melihat maklumat elemen dan selector yang dikenal pasti.
+- Nyah­tandakan checkbox untuk menyahaktifkan mod tersebut.
+
+Element Picker ialah alat pemeriksaan elemen halaman. Ia tidak menghantar borang atau menekan kawalan MOEIS yang dipilih.
+
+### 3. Jalankan proses di MOEIS
+
+1. Buka portal MOEIS dan pergi ke fungsi penetapan kelas murid.
+2. Buka modal **TETAPAN MURID** dan pastikan jadual serta ruangan carian dipaparkan.
+3. Panel proses StudentFlow akan menunjukkan status:
+   - **Tiada Dataset** — belum ada dataset sesi yang sah disimpan.
+   - **Menunggu modal** — dataset sah ada, tetapi modal TETAPAN MURID belum dibuka.
+   - **Mengesan jadual** — modal dibuka tetapi jadual atau ruangan carian belum sedia.
+   - **Sedia** — dataset, modal dan jadual telah disahkan.
+4. Apabila status **Sedia**, klik **MULA**.
+5. StudentFlow memproses rekod satu demi satu. Semak kemajuan dan status yang dipaparkan.
+6. Klik **PAUSE** untuk menjeda. Rekod semasa akan diselesaikan dahulu. Klik **SAMBUNG** untuk meneruskan.
+7. Jika proses selesai tetapi masih ada rekod belum dijumpai, klik **ULANG** untuk mencuba rekod yang belum selesai.
+
+### 4. Logik carian dan pemilihan
+
+Bagi setiap rekod:
+
+1. StudentFlow mencari **nama penuh** terlebih dahulu.
+2. Jika tiada padanan nama dan IC tersedia, StudentFlow membuat carian menggunakan **IC**.
+3. Jika nama tidak dijumpai dan IC tiada, rekod dilangkau.
+4. Jika keputusan carian tidak unik atau tidak dapat disahkan, StudentFlow tidak memilih checkbox.
+5. Selepas identiti disahkan, StudentFlow membaca kelas yang dipaparkan pada baris murid tersebut.
+6. Jika kelas sepadan dengan kelas sasaran, checkbox pada baris yang sama akan ditandakan.
+7. Jika kelas tidak sepadan, rekod tidak dipilih dan dropdown kelas tidak diubah.
+8. Ruangan carian dikosongkan sebelum pemprosesan rekod seterusnya.
+
+**Penting:** MOEIS menguruskan pilihan dropdown kelas secara automatik. StudentFlow hanya membaca dan membandingkan kelas tersebut; extension tidak mengubah dropdown.
+
+## Maksud status
+
+| Status | Maksud |
+| --- | --- |
+| BELUM BERMULA | Rekod belum diproses dalam sesi ini. |
+| DIJUMPAI | Identiti berjaya disahkan. Checkbox ditandakan jika kelas sepadan; jika kelas tidak sepadan, rekod dikenal pasti tetapi tidak dipilih. |
+| BELUM DIJUMPAI | Rekod tidak berjaya dipadankan atau tidak dapat disahkan. Rekod ini boleh dicuba semula. |
+
+Status **DIJUMPAI** bukan bermaksud penetapan kelas akhir telah dihantar ke MOEIS. Pengguna masih perlu menyemak checkbox dan membuat tindakan akhir sendiri.
+
+## Perkara penting dan keselamatan
+
+- Pastikan modal **TETAPAN MURID** kekal terbuka sepanjang proses.
+- Jangan tutup modal atau tekan **KEMBALI** ketika proses sedang berjalan.
+- StudentFlow **tidak akan menekan butang akhir TETAPAN KELAS**. Pengguna mesti menyemak hasil dan menekan butang tersebut sendiri jika semuanya betul.
+- Jika modal ditutup atau halaman dimuat semula, semak semula keadaan sebenar di MOEIS sebelum meneruskan. Jangan anggap pilihan checkbox terdahulu masih kekal.
+- PAUSE dan SAMBUNG berfungsi dalam halaman yang sama. Ia bukan jaminan pemulihan selepas refresh atau tab ditutup.
+- Data murid diproses secara lokal oleh extension. Jangan masukkan kata laluan Google ke dalam extension.
+- Google Sheets pada versi semasa perlu dikongsi sebagai **Anyone with the link — Viewer** supaya boleh dimuatkan melalui pautan eksport. OAuth Google belum dilaksanakan.
+- StudentFlow tidak bertujuan memintas log masuk, CAPTCHA, kawalan akses atau perlindungan keselamatan MOEIS.
+- Gunakan extension hanya dengan kebenaran dan akses yang sah.
+
+## Struktur repositori
+
+- `manifest.json` — konfigurasi Chrome Manifest V3.
+- `options.html` — halaman Tetapan.
+- `src/options/options.js` — import, pengesahan, pratonton dan penyimpanan data.
+- `src/options/options.css` — gaya halaman Tetapan.
+- `src/content/content.js` — panel terapung dan penyelarasan proses.
+- `src/content/element-picker.js` — fungsi Element Picker.
+- `src/content/student-search.js` — carian rekod murid.
+- `src/content/student-row.js` — pengesahan identiti, kelas dan checkbox pada baris murid.
+- `src/content/student-queue.js` — pemprosesan berurutan, PAUSE dan SAMBUNG.
+- `docs/architecture.md` — seni bina dan keputusan teknikal.
+- `docs/development.md` — panduan pembangunan.
+- `docs/roadmap.md` — perancangan dan status pembangunan.
+- `CHANGELOG.md` — sejarah perubahan.
+
+## Status pembangunan
+
+StudentFlow sedang dibangunkan dan diuji untuk Chrome Desktop. Aliran utama import data, pengesahan, carian murid, semakan kelas, pemilihan checkbox, status rekod serta kawalan PAUSE/SAMBUNG telah diuji dalam persekitaran MOEIS oleh pembangun. Pengujian lanjut masih diperlukan merentasi variasi data, sesi dan keadaan halaman.
+
+## Sumbangan dan maklum balas
+
+Cadangan, laporan pepijat dan penambahbaikan dialu-alukan melalui [GitHub Issues](https://github.com/zmd94/StudentFlow/issues).
+
+## Lesen
+
+Lesen projek belum ditetapkan. Sehingga fail lesen ditambah, semua hak cipta terpelihara oleh pemilik repositori.
