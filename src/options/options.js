@@ -19,8 +19,8 @@
     const type = selectedSource();
     $("#excel-source").hidden = type !== "excel";
     $("#sheets-source").hidden = type !== "sheets";
-    resetValidation();
-    workbook = null;
+    // Changing the source tab alone must not discard the current validated preview.
+    // A new file or sheet load will reset validation when its data is actually loaded.
     $("#source-details").hidden = true;
   }
 
