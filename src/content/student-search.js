@@ -101,7 +101,6 @@
         rowsText: (tbody.innerText || tbody.textContent || "").replace(/\\s+/g, " ").trim()
       });
       const baseline = readSnapshot();
-      let settleTimer = null;
 
       const checkUpdatedResult = () => {
         const current = readSnapshot();
@@ -118,7 +117,7 @@
       });
 
       observer.observe(info, { childList: true, characterData: true, subtree: true });
-      observer.observe(tbody, { childList: true, characterData: true, subtree: true });
+      observer.observe(table, { childList: true, characterData: true, subtree: true });
 
       timeoutId = setTimeout(() => {
         finish({
