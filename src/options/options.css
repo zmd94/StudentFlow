@@ -74,3 +74,9 @@ select:disabled,input:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allow
 #preview-table tbody td.student-status.found{color:#18733a}
 #preview-table tbody td.student-status.missing{color:#a16207}
 #preview-table tbody td.student-status.pending{color:#64748b}
+
+/* Keep the Google Sheets upload action on the same row as its URL field. */
+.sheets-url-row{display:flex;align-items:stretch;gap:10px}
+.sheets-url-row input{flex:1;min-width:0}
+.sheets-url-row .secondary-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;white-space:nowrap}
+@media(max-width:600px){.sheets-url-row{flex-direction:column}.sheets-url-row .secondary-button{width:100%}}
