@@ -18,12 +18,12 @@ The root \`manifest.json\` is the Chrome Manifest V3 development manifest. The e
 
 - Import student records from Excel files.
 - Read records from Google Sheets with user-authorized access.
-- Search by student IC number, with full-name fallback when no IC match is found.
+- Search by exact full name first, then by IC when a name match is not found (IC is optional).
 - Use an Element Picker to identify textboxes, checkboxes, dropdowns, and other page controls.
 - Verify the student row before selecting it.
-- Tick the matching student's checkbox and set the requested class dropdown.
+- Read the MOEIS-selected class and tick only the verified matching student's checkbox when the class matches the saved target.
 - Clear the search and continue through the input list. The user has confirmed that checkbox and dropdown selections remain in place after clearing the search field.
-- Display progress and report staged, missing, ambiguous, and failed records.
+- Display persistent student statuses (BELUM BERMULA, DIJUMPAI, BELUM DIJUMPAI) and retry only unresolved records.
 - Provide a movable floating panel with minimize/restore controls.
 
 **Important:** StudentFlow only stages the selected student rows and class dropdown values. It does not click the final MOEIS **Tetapan Kelas** button. The user reviews the staged results and submits manually. StudentFlow must keep the TETAPAN MURID modal open and must not activate KEMBALI or the modal's top-level X. The X inside the Carian field may be used to clear the search.
