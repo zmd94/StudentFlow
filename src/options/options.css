@@ -80,3 +80,9 @@ select:disabled,input:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allow
 .sheets-url-row input{flex:1;min-width:0}
 .sheets-url-row .secondary-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;margin:0;white-space:nowrap}
 @media(max-width:600px){.sheets-url-row{flex-direction:column}.sheets-url-row .secondary-button{width:100%}}
+
+/* Optional Element Picker toggle in the settings header. */
+.topbar-copy{min-width:0;flex:1}
+.picker-toggle{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.35px;white-space:nowrap;cursor:pointer}
+.picker-toggle input{width:14px;height:14px;margin:0;accent-color:#1769d2;cursor:pointer}
+@media(max-width:600px){.topbar{flex-wrap:wrap}.picker-toggle{margin-left:auto}}
