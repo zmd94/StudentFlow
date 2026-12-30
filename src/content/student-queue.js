@@ -192,5 +192,5 @@
     };
   }
 
-  window.StudentFlowQueue = Object.freeze({ start, pause, stop, getState });
+  window.StudentFlowQueue = Object.freeze({ start, pause, stop, getState, clearSearch });
 })();
