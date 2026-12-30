@@ -17,6 +17,7 @@
         "src/content/element-picker.js",
         "src/content/student-search.js",
         "src/content/student-row.js",
+        "src/content/student-queue.js",
         "src/content/content.js"
       ],
       "run_at": "document_idle"
