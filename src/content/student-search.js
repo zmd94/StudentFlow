@@ -78,6 +78,7 @@
       let settled = false;
       let observer = null;
       let timeoutId = null;
+      let settleTimer = null;
 
       const finish = (result) => {
         if (settled) return;
