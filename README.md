@@ -70,18 +70,7 @@ Selepas mengemas kini kod daripada GitHub, klik **Reload** pada kad StudentFlow 
 
 Data yang dimuatkan daripada sumber baharu akan menggantikan dataset sesi terdahulu apabila pengguna menyimpan tetapan baharu. Status rekod bagi dataset baharu bermula sebagai **BELUM BERMULA**. Bertukar antara pilihan Fail Excel dan Google Sheets sahaja tidak menggantikan dataset yang telah disimpan.
 
-### 2. Element Picker (pilihan)
-
-- Checkbox **ELEMENT PICKER** berada di bahagian kanan atas halaman Tetapan.
-- Secara lalai, checkbox adalah **UNTICK** dan Element Picker tidak aktif.
-- Tandakan checkbox untuk memaparkan panel **ElementPicker** sahaja dan mengaktifkan mod pemilihan elemen pada halaman MOEIS. Panel proses MULA akan disembunyikan.
-- Klik elemen pada halaman untuk melihat maklumat elemen dan selector yang dikenal pasti.
-- Nyah­tandakan checkbox untuk menyahaktifkan Element Picker dan memaparkan panel proses **StudentFlow (MULA)** sahaja.
-- Kedua-dua panel tidak dipaparkan serentak. Pertukaran paparan dikawal melalui checkbox ini di halaman Tetapan.
-
-Element Picker ialah alat pemeriksaan elemen halaman. Ia tidak menghantar borang atau menekan kawalan MOEIS yang dipilih.
-
-### 3. Jalankan proses di MOEIS
+### 2. Jalankan proses di MOEIS
 
 1. Buka portal MOEIS dan pergi ke fungsi penetapan kelas murid.
 2. Buka modal **TETAPAN MURID** dan pastikan jadual serta ruangan carian dipaparkan.
@@ -95,7 +84,7 @@ Element Picker ialah alat pemeriksaan elemen halaman. Ia tidak menghantar borang
 6. Klik **PAUSE** untuk menjeda. Rekod semasa akan diselesaikan dahulu. Klik **SAMBUNG** untuk meneruskan.
 7. Jika proses selesai tetapi masih ada rekod belum dijumpai, klik **ULANG** untuk mencuba rekod yang belum selesai.
 
-### 4. Logik carian dan pemilihan
+### 3. Logik carian dan pemilihan
 
 Bagi setiap rekod:
 
