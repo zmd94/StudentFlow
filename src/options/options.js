@@ -60,7 +60,7 @@
 
   function inspectWorksheet() {
     const sheet = currentSheet();
-    const headerRow = Math.max(1, Number.parseInt($("#header-row").value, 10) || 1);
+    const headerRow = 1;
     const summary = $("#workbook-summary");
     const preview = $("#header-preview");
     if (!sheet || !sheet["!ref"]) {
@@ -70,7 +70,7 @@
     }
 
     const range = XLSX.utils.decode_range(sheet["!ref"]);
-    const rowIndex = headerRow - 1;
+    const rowIndex = 0;
     if (rowIndex < range.s.r || rowIndex > range.e.r) {
       summary.textContent = "Baris pengepala berada di luar julat data helaian.";
       preview.hidden = true;
@@ -131,7 +131,6 @@
   async function readExcelFile(file) {
     workbook = null;
     $("#worksheet-select").disabled = true;
-    $("#header-row").disabled = true;
     $("#validate-excel").disabled = true;
     $("#validation-summary").hidden = true;
     $("#worksheet-select").replaceChildren(new Option("Membaca fail...", ""));
@@ -159,9 +158,7 @@
       const select = $("#worksheet-select");
       select.replaceChildren(...workbook.SheetNames.map((name) => new Option(name, name)));
       select.disabled = false;
-      $("#header-row").disabled = false;
-      $("#validate-excel").disabled = false;
-      $("#header-row").value = "1";
+        $("#validate-excel").disabled = false;
       inspectWorksheet();
     } catch (error) {
       workbook = null;
@@ -174,7 +171,6 @@
     readExcelFile($("#excel-file").files[0]);
   });
   $("#worksheet-select").addEventListener("change", inspectWorksheet);
-  $("#header-row").addEventListener("change", inspectWorksheet);
 
   function normalizedHeader(value) {
     return String(value || "").trim().replace(/\s+/g, " ").toLocaleUpperCase();
@@ -191,7 +187,7 @@
     const sheet = currentSheet();
     const icHeader = normalizedHeader($("#ic-column").value);
     const nameHeader = normalizedHeader($("#name-column").value);
-    const headerRow = Math.max(1, Number.parseInt($("#header-row").value, 10) || 1);
+    const headerRow = 1;
 
     result.hidden = false;
     result.className = "validation-summary error";
