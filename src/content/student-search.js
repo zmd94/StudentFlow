@@ -3,7 +3,9 @@
   "use strict";
 
   const ALLOWED_HOST = "moeisins.moe.gov.my";
-  const SEARCH_SELECTOR = "#dt-search-1";
+  // DataTables generates a changing ID (e.g. dt-search-1, dt-search-2).
+  // Anchor the search field to the known MOEIS table wrapper instead.
+  const SEARCH_SELECTOR = '#tblsenarai_wrapper .dt-search input[type="search"]';
   const INFO_SELECTOR = "#tblsenarai_info";
   const DEFAULT_TIMEOUT_MS = 8000;
 
@@ -59,13 +61,15 @@
       return Promise.resolve({ status: "invalid_query", query, infoText: "" });
     }
 
-    const input = document.querySelector(SEARCH_SELECTOR);
+    const searchInputs = Array.from(document.querySelectorAll(SEARCH_SELECTOR));
+    const input = searchInputs.length === 1 ? searchInputs[0] : null;
     const info = document.querySelector(INFO_SELECTOR);
 
     if (!input || !info) {
       return Promise.resolve({
         status: "elements_missing",
         query,
+        searchInputCount: searchInputs.length,
         infoText: info ? (info.innerText || info.textContent || "").trim() : ""
       });
     }
@@ -83,8 +87,6 @@
         resolve({ ...result, query });
       };
 
-      // Observe the status element before changing the search field. A result is
-      // accepted only after MOEIS updates this element for the new query.
       observer = new MutationObserver(() => {
         const currentText = (info.innerText || info.textContent || "").trim();
         if (!currentText) return;
