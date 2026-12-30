@@ -17,14 +17,9 @@
         <p class="subtitle">Sediakan senarai murid dan kelas sasaran sebelum memulakan proses di MOEIS.</p>
       </div>
     </header>
-
     <form id="settings-form">
       <section class="card">
-        <div class="section-heading">
-          
-          <div><h2>Data Murid</h2><p>Pilih satu sumber untuk senarai murid yang akan diproses.</p></div>
-        </div>
-
+        <div class="section-heading"><div><h2>Data Murid</h2><p>Pilih sumber data dan helaian yang mengandungi senarai murid.</p></div></div>
         <div class="source-tabs" role="radiogroup" aria-label="Jenis sumber data">
           <label class="source-option">
             <input type="radio" name="sourceType" value="excel" checked>
@@ -37,69 +32,48 @@
             <span><strong>Google Sheets</strong><small>Gunakan pautan helaian yang dikongsi.</small></span>
           </label>
         </div>
-
         <div id="excel-source" class="source-panel">
           <label class="field-label" for="excel-file">Pilih fail Excel (.xlsx)</label>
           <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-          <div id="excel-file-details" hidden>
-            <div class="field-grid excel-settings">
-              <div class="field">
-                <label class="field-label" for="worksheet-select">Nama helaian</label>
-                <select id="worksheet-select" disabled></select>
-              </div>
-            </div>
-            <p id="workbook-summary" class="hint" aria-live="polite"></p>
-            <div id="header-preview" class="header-preview" hidden></div>
-            <button type="button" id="validate-excel" class="secondary-button" disabled>SEMAK DATA</button>
-            <p id="validation-summary" class="validation-summary" role="status" aria-live="polite" hidden></p>
-          </div>
         </div>
-
         <div id="sheets-source" class="source-panel" hidden>
           <label class="field-label" for="sheets-url">URL Google Sheets</label>
           <input id="sheets-url" type="url" autocomplete="url">
           <p class="hint">Helaian perlu ditetapkan kepada “Anyone with the link — Viewer”.</p>
+          <button type="button" id="load-sheets" class="secondary-button">MUATKAN GOOGLE SHEETS</button>
+        </div>
+        <div id="source-details" hidden>
+          <div class="field" style="margin-top:16px">
+            <label class="field-label" for="worksheet-select">Nama helaian</label>
+            <select id="worksheet-select" disabled></select>
+          </div>
+          <p id="workbook-summary" class="hint" aria-live="polite"></p>
+          <button type="button" id="validate-data" class="secondary-button" disabled>SEMAK DATA</button>
+          <p id="validation-summary" class="validation-summary" role="status" aria-live="polite" hidden></p>
         </div>
       </section>
-
-      <section class="card">
-        <div class="section-heading">
-          
-          <div><h2>Pemetaan Lajur</h2><p>Nyatakan tajuk lajur yang mengandungi nombor IC dan nama penuh.</p></div>
+      <section class="card" id="preview-section" hidden>
+        <div class="section-heading"><div><h2>PRATONTON DATA</h2><p>Semak senarai murid yang telah lulus pengesahan sebelum memulakan proses.</p></div></div>
+        <p id="preview-summary" class="hint"></p>
+        <div class="table-wrap">
+          <table id="preview-table">
+            <thead><tr><th>BIL</th><th>NAMA</th><th>IC</th></tr></thead>
+            <tbody></tbody>
+          </table>
         </div>
-        <div class="field-grid">
-          <div class="field">
-            <label class="field-label" for="ic-column">Lajur nombor IC</label>
-            <input id="ic-column" type="text" required>
-          </div>
-          <div class="field">
-            <label class="field-label" for="name-column">Lajur nama penuh</label>
-            <input id="name-column" type="text" required>
-          </div>
-        </div>
-        <p class="hint">Nilai IC akan dikekalkan sebagai teks supaya angka sifar di hadapan tidak hilang.</p>
       </section>
-
       <section class="card">
-        <div class="section-heading">
-          
-          <div><h2>Kelas Pilihan</h2><p>Kelas yang sama akan digunakan untuk setiap murid dalam sesi ini.</p></div>
-        </div>
+        <div class="section-heading"><div><h2>Kelas Pilihan</h2><p>Kelas yang sama akan digunakan untuk setiap murid dalam sesi ini.</p></div></div>
         <label class="field-label" for="target-class">Nama kelas</label>
         <input id="target-class" type="text" required>
-        <p class="hint">StudentFlow akan memilih pilihan kelas yang sepadan pada rekod murid. Semak nama kelas dengan teliti.</p>
+        <p class="hint">Pastikan nama kelas sepadan dengan pilihan kelas yang tersedia pada MOEIS.</p>
       </section>
-
       <div class="form-footer">
         <p id="status" class="status" role="status" aria-live="polite">Tetapan belum disimpan.</p>
         <button type="submit" id="save-button">SIMPAN TETAPAN</button>
       </div>
     </form>
-
-    <footer>
-      <span>StudentFlow v0.2.0</span>
-      <span>Data murid diproses secara lokal apabila fungsi import diaktifkan.</span>
-    </footer>
+    <footer><span>StudentFlow v0.2.0</span><span>Data murid diproses secara lokal.</span></footer>
   </main>
 </body>
 </html>
