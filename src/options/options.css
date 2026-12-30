@@ -68,3 +68,9 @@ select:disabled,input:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allow
 #preview-table tbody td:nth-child(2){color:#1e293b;font-weight:600}
 #preview-table tbody td:last-child{color:#52657d;font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
 @media(max-width:600px){#preview-table{min-width:440px}.table-wrap{max-height:380px}#preview-table thead th,#preview-table tbody td{padding:11px 12px}}
+
+#preview-table thead th:nth-child(4){min-width:170px}
+#preview-table tbody td.student-status{font-size:10px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+#preview-table tbody td.student-status.found{color:#18733a}
+#preview-table tbody td.student-status.missing{color:#a16207}
+#preview-table tbody td.student-status.pending{color:#64748b}
