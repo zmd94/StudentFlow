@@ -118,6 +118,8 @@
     workbook = null;
     $("#worksheet-select").disabled = true;
     $("#header-row").disabled = true;
+    $("#validate-excel").disabled = true;
+    $("#validation-summary").hidden = true;
     $("#worksheet-select").replaceChildren(new Option("Membaca fail...", ""));
     $("#header-preview").hidden = true;
     $("#workbook-summary").textContent = "Sedang membaca fail secara lokal...";
@@ -146,6 +148,7 @@
       select.replaceChildren(...workbook.SheetNames.map((name) => new Option(name, name)));
       select.disabled = false;
       $("#header-row").disabled = false;
+      $("#validate-excel").disabled = false;
       $("#header-row").value = "1";
       inspectWorksheet();
     } catch (error) {
@@ -160,6 +163,111 @@
   });
   $("#worksheet-select").addEventListener("change", inspectWorksheet);
   $("#header-row").addEventListener("change", inspectWorksheet);
+
+  function normalizedHeader(value) {
+    return String(value || "").trim().replace(/\\s+/g, " ").toLocaleUpperCase();
+  }
+
+  function rawCellValue(cell) {
+    if (!cell) return "";
+    if (cell.t === "s" || cell.t === "str") return String(cell.v ?? "").trim();
+    return cellDisplayValue(cell);
+  }
+
+  function validateExcelData() {
+    const result = $("#validation-summary");
+    const sheet = currentSheet();
+    const icHeader = normalizedHeader($("#ic-column").value);
+    const nameHeader = normalizedHeader($("#name-column").value);
+    const headerRow = Math.max(1, Number.parseInt($("#header-row").value, 10) || 1);
+
+    result.hidden = false;
+    result.className = "validation-summary error";
+    if (!sheet || !sheet["!ref"]) {
+      result.textContent = "Pilih fail Excel dan helaian yang mempunyai data terlebih dahulu.";
+      return;
+    }
+    if (!icHeader || !nameHeader || icHeader === nameHeader) {
+      result.textContent = "Masukkan dua tajuk lajur yang berbeza: IC dan nama penuh.";
+      return;
+    }
+
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+    const headerMap = new Map();
+    for (let col = range.s.c; col <= range.e.c; col += 1) {
+      const address = XLSX.utils.encode_cell({ r: headerRow - 1, c: col });
+      const title = normalizedHeader(cellDisplayValue(sheet[address]));
+      if (title) {
+        if (headerMap.has(title)) {
+          result.textContent = `Tajuk lajur "${title}" muncul lebih daripada sekali. Sila betulkan baris pengepala.`;
+          return;
+        }
+        headerMap.set(title, col);
+      }
+    }
+
+    const icCol = headerMap.get(icHeader);
+    const nameCol = headerMap.get(nameHeader);
+    if (icCol === undefined || nameCol === undefined) {
+      const found = [...headerMap.keys()].join(", ") || "Tiada";
+      result.textContent = `Lajur IC atau nama tidak ditemui. Tajuk yang dikesan: ${found}.`;
+      return;
+    }
+
+    let valid = 0;
+    let missingIC = 0;
+    let missingName = 0;
+    let duplicateIC = 0;
+    let blankRows = 0;
+    const seenIC = new Set();
+    const duplicateSet = new Set();
+
+    for (let row = headerRow; row <= range.e.r; row += 1) {
+      const icAddress = XLSX.utils.encode_cell({ r: row, c: icCol });
+      const nameAddress = XLSX.utils.encode_cell({ r: row, c: nameCol });
+      const icCell = sheet[icAddress];
+      const nameCell = sheet[nameAddress];
+      const ic = rawCellValue(icCell);
+      const name = rawCellValue(nameCell);
+
+      if (!ic && !name) {
+        blankRows += 1;
+        continue;
+      }
+      if (!ic) missingIC += 1;
+      if (!name) missingName += 1;
+      if (ic && name) valid += 1;
+
+      if (ic) {
+        const key = ic.replace(/\\s+/g, "");
+        if (seenIC.has(key) && !duplicateSet.has(key)) {
+          duplicateSet.add(key);
+          duplicateIC += 1;
+        }
+        seenIC.add(key);
+      }
+    }
+
+    const numericIC = [...Array(range.e.r - headerRow + 1)].some((_, offset) => {
+      const cell = sheet[XLSX.utils.encode_cell({ r: headerRow + offset, c: icCol })];
+      return cell && cell.t === "n" && !cell.z;
+    });
+    const warnings = [];
+    if (numericIC) warnings.push("Sebahagian IC disimpan sebagai nombor tanpa format paparan; sifar di hadapan mungkin telah hilang dalam fail asal.");
+    if (duplicateIC) warnings.push(`${duplicateIC} nombor IC berulang dikesan; rekod ini tidak boleh dipilih secara automatik tanpa semakan.`);
+
+    result.className = warnings.length || missingIC || missingName ? "validation-summary warning" : "validation-summary success";
+    result.textContent = [
+      `Semakan selesai: ${valid} baris mempunyai IC dan nama.`,
+      `${missingIC} baris tanpa IC; ${missingName} baris tanpa nama; ${blankRows} baris kosong.`,
+      `${duplicateIC} nombor IC berulang.`,
+      ...warnings
+    ].join(" ");
+  }
+
+  $("#validate-excel").addEventListener("click", validateExcelData);
+  $("#ic-column").addEventListener("input", () => { $("#validation-summary").hidden = true; });
+  $("#name-column").addEventListener("input", () => { $("#validation-summary").hidden = true; });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
