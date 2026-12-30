@@ -43,6 +43,20 @@
           <input id="excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
           <p class="hint">Fail akan dibaca secara lokal oleh extension. Kandungan fail tidak dihantar ke pelayan StudentFlow.</p>
           <p id="file-name" class="file-name">Tiada fail dipilih.</p>
+          <div class="field-grid excel-settings">
+            <div class="field">
+              <label class="field-label" for="worksheet-select">Nama helaian</label>
+              <select id="worksheet-select" disabled>
+                <option value="">Pilih fail Excel dahulu</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="header-row">Baris pengepala</label>
+              <input id="header-row" type="number" min="1" step="1" value="1" disabled>
+            </div>
+          </div>
+          <p id="workbook-summary" class="hint" aria-live="polite">Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.</p>
+          <div id="header-preview" class="header-preview" hidden></div>
         </div>
 
         <div id="sheets-source" class="source-panel" hidden>
