@@ -5,13 +5,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   (async () => {
     try {
-      await chrome.runtime.openOptionsPage();
+      const url = chrome.runtime.getURL("options.html");
+      await chrome.tabs.create({ url, active: true });
       sendResponse({ ok: true });
     } catch (error) {
-      sendResponse({
-        ok: false,
-        error: error?.message || "Unable to open StudentFlow settings."
-      });
+      sendResponse({ ok: false, error: error?.message || "Unable to open StudentFlow settings." });
     }
   })();
 
