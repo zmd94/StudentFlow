@@ -5,7 +5,8 @@
   "description": "A guided student-record workflow assistant for the approved MOEIS website.",
   "host_permissions": [
     "https://moeisins.moe.gov.my/*",
-    "https://docs.google.com/spreadsheets/*"
+    "https://docs.google.com/spreadsheets/*",
+    "https://docs.googleusercontent.com/*"
   ],
   "content_scripts": [
     {
