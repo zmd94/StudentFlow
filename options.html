@@ -48,20 +48,16 @@
                 <option value="">Pilih fail Excel dahulu</option>
               </select>
             </div>
-            <div class="field">
-              <label class="field-label" for="header-row">Baris pengepala</label>
-              <input id="header-row" type="number" min="1" step="1" value="1" disabled>
-            </div>
-          </div>
+</div>
           <p id="workbook-summary" class="hint" aria-live="polite">Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.</p>
           <div id="header-preview" class="header-preview" hidden></div>
-          <button type="button" id="validate-excel" class="secondary-button" disabled>SEMAK DATA MURID</button>
+          <button type="button" id="validate-excel" class="secondary-button" disabled>SEMAK DATA</button>
           <p id="validation-summary" class="validation-summary" role="status" aria-live="polite" hidden></p>
         </div>
 
         <div id="sheets-source" class="source-panel" hidden>
           <label class="field-label" for="sheets-url">URL Google Sheets</label>
-          <input id="sheets-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="url">
+          <input id="sheets-url" type="url" autocomplete="url">
           <p class="hint">Helaian perlu ditetapkan kepada “Anyone with the link — Viewer”. Sesiapa yang mempunyai pautan boleh melihat kandungannya.</p>
         </div>
       </section>
@@ -69,16 +65,16 @@
       <section class="card">
         <div class="section-heading">
           
-          <div><h2>Pemetaan Lajur</h2><p>Nyatakan tajuk lajur dalam baris pengepala fail atau helaian.</p></div>
+          <div><h2>Pemetaan Lajur</h2><p>Nyatakan tajuk lajur yang mengandungi nombor IC dan nama penuh.</p></div>
         </div>
         <div class="field-grid">
           <div class="field">
             <label class="field-label" for="ic-column">Lajur nombor IC</label>
-            <input id="ic-column" type="text" placeholder="Contoh: NO. KP" required>
+            <input id="ic-column" type="text" required>
           </div>
           <div class="field">
             <label class="field-label" for="name-column">Lajur nama penuh</label>
-            <input id="name-column" type="text" placeholder="Contoh: NAMA MURID" required>
+            <input id="name-column" type="text" required>
           </div>
         </div>
         <p class="hint">Nilai IC akan dikekalkan sebagai teks supaya angka sifar di hadapan tidak hilang.</p>
@@ -90,7 +86,7 @@
           <div><h2>Kelas Pilihan</h2><p>Kelas yang sama akan digunakan untuk setiap murid dalam sesi ini.</p></div>
         </div>
         <label class="field-label" for="target-class">Nama kelas</label>
-        <input id="target-class" type="text" placeholder="Contoh: 4 BESTARI" required>
+        <input id="target-class" type="text" required>
         <p class="hint">StudentFlow akan memilih pilihan kelas yang sepadan pada rekod murid. Semak nama kelas dengan teliti.</p>
       </section>
 
