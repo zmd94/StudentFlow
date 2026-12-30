@@ -25,24 +25,16 @@
   function getClassName(row) {
     const cell = row.cells[CLASS_CELL_INDEX];
     if (!cell) return "";
-
-    // MOEIS uses Select2, backed by a real <select>. Read only its selected option.
-    // Fail closed if the native value or Select2 display is missing or inconsistent.
     const select = cell.querySelector("select.select2.kelasbaru");
     if (!select || select.selectedIndex < 0) return "";
-
     const option = select.options[select.selectedIndex];
     const selectedText = clean(option?.textContent);
     const displayedText = clean(cell.querySelector(".select2-selection__rendered")?.textContent);
-
-    if (!selectedText || !displayedText || comparable(selectedText) !== comparable(displayedText)) {
-      return "";
-    }
-
+    if (!selectedText || !displayedText || comparable(selectedText) !== comparable(displayedText)) return "";
     return selectedText;
   }
 
-  function inspect(record, targetClass) {
+  function inspect(record, targetClass, identityMode = "name") {
     const info = document.querySelector(INFO_SELECTOR);
     const table = document.querySelector(TABLE_SELECTOR);
     if (!info || !table) return { status: "unverified", reason: "table_or_info_missing" };
@@ -54,9 +46,7 @@
 
     const rows = Array.from(table.querySelectorAll("tbody tr"))
       .filter((row) => row.getClientRects().length > 0 && row.cells.length > CLASS_CELL_INDEX);
-    if (rows.length !== 1) {
-      return { status: "unverified", reason: "visible_row_count_not_one", count: rows.length };
-    }
+    if (rows.length !== 1) return { status: "unverified", reason: "visible_row_count_not_one", count: rows.length };
 
     const row = rows[0];
     const indexes = headerIndexes(table);
@@ -68,22 +58,17 @@
       : "";
 
     let identityMatched = false;
-    if (sourceIC) {
-      identityMatched = Boolean(rowIC && rowIC === sourceIC);
-    } else if (sourceName && rowName) {
-      identityMatched = rowName === sourceName;
+    if (identityMode === "name") {
+      identityMatched = Boolean(sourceName && rowName && rowName === sourceName);
+    } else if (identityMode === "ic") {
+      identityMatched = Boolean(sourceIC && rowIC && rowIC === sourceIC);
     } else {
-      return { status: "unverified", reason: "identity_column_unavailable" };
+      return { status: "unverified", reason: "invalid_identity_mode" };
     }
-
-    if (!identityMatched) {
-      return { status: "unverified", reason: "identity_mismatch" };
-    }
+    if (!identityMatched) return { status: "unverified", reason: "identity_mismatch" };
 
     const displayedClass = getClassName(row);
-    if (!displayedClass) {
-      return { status: "unverified", reason: "class_value_unavailable" };
-    }
+    if (!displayedClass) return { status: "unverified", reason: "class_value_unavailable" };
     if (comparable(displayedClass) !== comparable(targetClass)) {
       return { status: "skipped", reason: "class_mismatch", displayedClass };
     }
@@ -91,14 +76,11 @@
     const checkbox = row.querySelector('input[type="checkbox"]');
     if (!checkbox) return { status: "unverified", reason: "row_checkbox_missing" };
     if (checkbox.disabled) return { status: "unverified", reason: "row_checkbox_disabled" };
-
     return { status: "ready", row, checkbox, displayedClass };
   }
 
   function stage(inspection) {
-    if (!inspection || inspection.status !== "ready") {
-      return { status: "not_staged", reason: "inspection_not_ready" };
-    }
+    if (!inspection || inspection.status !== "ready") return { status: "not_staged", reason: "inspection_not_ready" };
     const { row, checkbox, displayedClass } = inspection;
     if (!row.isConnected || !checkbox.isConnected || !row.contains(checkbox)) {
       return { status: "unverified", reason: "row_changed_before_click" };
