@@ -130,17 +130,14 @@
 
   async function readExcelFile(file) {
     workbook = null;
+    $("#excel-file-details").hidden = !file;
     $("#worksheet-select").disabled = true;
     $("#validate-excel").disabled = true;
     $("#validation-summary").hidden = true;
-    $("#worksheet-select").replaceChildren(new Option("Membaca fail...", ""));
+    $("#worksheet-select").replaceChildren();
     $("#header-preview").hidden = true;
     $("#workbook-summary").textContent = "Sedang membaca fail secara lokal...";
-    if (!file) {
-        $("#workbook-summary").textContent = "Maklumat helaian dan lajur akan dipaparkan selepas fail dibaca.";
-      $("#worksheet-select").replaceChildren(new Option("Pilih fail Excel dahulu", ""));
-      return;
-    }
+    if (!file) return;
 
     if (!/\.xlsx$/i.test(file.name)) {
       $("#workbook-summary").textContent = "Format fail tidak disokong. Pilih fail .xlsx.";
