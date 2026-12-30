@@ -11,6 +11,8 @@
   let stopRequested = false;
   let currentIndex = 0;
   let reports = [];
+  let paused = false;
+  let queueSignature = "";
 
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -120,21 +122,28 @@
     return { status: "failed", reason: inspection?.reason || "ic_result_unverified" };
   }
 
-  async function start(records, targetClass, callbacks = {}) {
+  async function start(records, targetClass, callbacks = {}, options = {}) {
     if (running) return { status: "already_running" };
     if (!Array.isArray(records) || !records.length || !String(targetClass || "").trim()) {
       return { status: "invalid_queue" };
     }
 
+    const signature = JSON.stringify({ targetClass: String(targetClass).trim(), records });
+    const resume = options.resume === true;
+    if (resume && (!paused || signature !== queueSignature)) return { status: "resume_unavailable", reports: reports.map((item) => ({ ...item })) };
+    if (!resume) {
+      currentIndex = 0;
+      reports = records.map((record) => ({ status: "pending", name: String(record?.name || "") }));
+      queueSignature = signature;
+    }
     running = true;
+    paused = false;
     pauseRequested = false;
     stopRequested = false;
-    currentIndex = 0;
-    reports = records.map((record) => ({ status: "pending", name: String(record?.name || "") }));
-    emit(callbacks, "started");
+    emit(callbacks, resume ? "resuming" : "started");
 
     try {
-      for (let i = 0; i < records.length; i += 1) {
+      for (let i = currentIndex; i < records.length; i += 1) {
         currentIndex = i;
         if (stopRequested || pauseRequested) break;
 
@@ -157,6 +166,7 @@
           emit(callbacks, "record_finished", { report: { ...reports[i] } });
           stopRequested = true;
         }
+        currentIndex = i + 1;
         if (stopRequested || pauseRequested) break;
         await wait(120);
       }
@@ -165,6 +175,7 @@
     }
 
     const status = stopRequested ? "stopped" : pauseRequested ? "paused" : "finished";
+    paused = status === "paused";
     emit(callbacks, status, { reports: reports.map((item) => ({ ...item })) });
     return { status, reports: reports.map((item) => ({ ...item })) };
   }
@@ -187,6 +198,7 @@
       running,
       pauseRequested,
       stopRequested,
+      paused,
       currentIndex,
       reports: reports.map((item) => ({ ...item }))
     };
