@@ -470,9 +470,13 @@
 
   miniHandle.addEventListener("click", () => {
     if (suppressRestoreClick) { suppressRestoreClick = false; return; }
+    miniHandle.style.display = "none";
     host.classList.remove("hidden");
     host.style.width = "min(310px,calc(100vw - 24px))";
-    if (processPanel.classList.contains("visible")) processPanel.style.display = "";
+    if (processPanel.classList.contains("visible")) {
+      processPanel.style.display = elementPickerEnabled ? "none" : "";
+    }
+    $(".panel").style.display = elementPickerEnabled ? "" : "none";
   });
 
   window.addEventListener("resize", () => {
