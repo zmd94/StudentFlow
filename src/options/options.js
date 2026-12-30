@@ -165,7 +165,7 @@
   $("#header-row").addEventListener("change", inspectWorksheet);
 
   function normalizedHeader(value) {
-    return String(value || "").trim().replace(/\\s+/g, " ").toLocaleUpperCase();
+    return String(value || "").trim().replace(/\s+/g, " ").toLocaleUpperCase();
   }
 
   function rawCellValue(cell) {
@@ -239,7 +239,7 @@
       if (ic && name) valid += 1;
 
       if (ic) {
-        const key = ic.replace(/\\s+/g, "");
+        const key = ic.replace(/\s+/g, "");
         if (seenIC.has(key) && !duplicateSet.has(key)) {
           duplicateSet.add(key);
           duplicateIC += 1;
