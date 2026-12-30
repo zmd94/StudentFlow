@@ -72,7 +72,7 @@
     const modal = document.querySelector("#modalTetapanMurid");
     const modalOpen = Boolean(modal && modal.classList.contains("show") && isVisible(modal));
     if (!modalOpen) return { modalOpen: false, tableReady: false };
-n    const table = modal.querySelector("#tblsenarai");
+    const table = modal.querySelector("#tblsenarai");
     const wrapper = modal.querySelector("#tblsenarai_wrapper");
     const info = modal.querySelector("#tblsenarai_info");
     const searchInput = modal.querySelector("#tblsenarai_wrapper .dt-search input[type=\"search\"]");
@@ -138,7 +138,8 @@ n    const table = modal.querySelector("#tblsenarai");
     }
   }
 
-  function scheduleAvailabilityRefresh() {
+  function scheduleAvailabilityRefresh(records) {
+    if (records && records.length && records.every((record) => host.contains(record.target))) return;
     if (availabilityTimer !== null) window.clearTimeout(availabilityTimer);
     availabilityTimer = window.setTimeout(() => {
       availabilityTimer = null;
