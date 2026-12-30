@@ -49,6 +49,7 @@
   const detailsText = $("#details-text");
   const processPanel = $("#process-panel");
   const processCount = $("#progress-count");
+  const processFill = $("#progress-fill");
   const processMessage = $("#process-message");
   const processStatus = $("#process-message");
   const processClass = $("#process-class");
@@ -90,6 +91,7 @@
       processReadiness.className = "ready unavailable";
       processMessage.textContent = "Buka modal TETAPAN MURID untuk mengaktifkan proses.";
       if (isProcessing) {
+        window.StudentFlowQueue?.stop();
         isProcessing = false;
         processMessage.textContent = "Modal TETAPAN MURID ditutup. Proses dihentikan dengan selamat.";
       }
@@ -135,6 +137,7 @@
       hasValidSession = isValidStoredSession(settings, session);
       savedSession = hasValidSession ? session : null;
       processCount.textContent = `0 / ${hasValidSession ? session.records.length : 0}`;
+      processFill.style.width = "0%";
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
@@ -196,16 +199,78 @@
       if (chrome.runtime.lastError || !response?.ok) processMessage.textContent = "Status: Tetapan tidak dapat dibuka. Cuba semula.";
     });
   });
-  processRun.addEventListener("click", () => {
+  let queuePaused = false;
+  processRun.addEventListener("click", async () => {
     updateProcessAvailability();
-    if (!isReady || processRun.disabled || !savedSession?.records?.length) return;
-    processMessage.textContent = "Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
+    if (!isReady || processRun.disabled || !savedSession?.records?.length || queuePaused) return;
+    if (!window.StudentFlowQueue) {
+      processMessage.textContent = "Enjin Queue tidak tersedia. Reload extension dan halaman MOEIS.";
+      return;
+    }
+
+    isProcessing = true;
+    processRun.disabled = true;
+    processPause.disabled = false;
+    processCount.textContent = `0 / ${savedSession.records.length}`;
+    processFill.style.width = "0%";
+    processMessage.textContent = "Memulakan pemprosesan rekod murid...";
+    const total = savedSession.records.length;
+
+    try {
+      const result = await window.StudentFlowQueue.start(
+        savedSession.records,
+        savedSession.targetClass,
+        {
+          onEvent(event) {
+            if (event.type === "record_started") {
+              processMessage.textContent = `Memproses ${event.index + 1} daripada ${total}: ${event.name || "Murid"}`;
+            } else if (event.type === "record_finished") {
+              const completed = event.index + 1;
+              processCount.textContent = `${completed} / ${total}`;
+              processFill.style.width = `${Math.round((completed / total) * 100)}%`;
+              const report = event.report || {};
+              processMessage.textContent = report.status === "staged"
+                ? `Rekod ${completed}: checkbox berjaya ditandakan.`
+                : `Rekod ${completed}: ${report.status || "failed"}${report.reason ? " — " + report.reason : ""}`;
+            }
+          }
+        }
+      );
+
+      if (result.status === "finished") {
+        processCount.textContent = `${total} / ${total}`;
+        processFill.style.width = "100%";
+        const staged = result.reports.filter((item) => item.status === "staged").length;
+        const skipped = result.reports.filter((item) => item.status === "skipped").length;
+        const notFound = result.reports.filter((item) => item.status === "not_found").length;
+        const ambiguous = result.reports.filter((item) => item.status === "ambiguous").length;
+        const failed = result.reports.filter((item) => item.status === "failed").length;
+        processMessage.textContent = `Selesai. Ditanda: ${staged} | Skip: ${skipped} | Tiada: ${notFound} | Ambigu: ${ambiguous} | Ralat: ${failed}. Semak pilihan sebelum tekan TETAPAN KELAS.`;
+      } else if (result.status === "paused") {
+        queuePaused = true;
+        processMessage.textContent = "Dijeda selepas rekod semasa. Untuk mengelakkan pemprosesan berulang, jangan mulakan semula sesi ini.";
+      } else {
+        processMessage.textContent = "Proses dihentikan. Semak checkbox yang telah ditandakan sebelum tindakan seterusnya.";
+      }
+    } catch (error) {
+      processMessage.textContent = `Proses tergendala: ${String(error?.message || error)}`;
+    } finally {
+      isProcessing = false;
+      processPause.disabled = true;
+      processRun.disabled = true;
+      processRun.textContent = queuePaused ? "DIJEDA" : "SELESAI";
+      updateProcessAvailability();
+      if (!queuePaused && processRun.textContent === "SELESAI") processRun.disabled = true;
+    }
   });
+
   processPause.addEventListener("click", () => {
-    updateProcessAvailability();
-    if (!isReady || processPause.disabled || !isProcessing) return;
-    isProcessing = false;
-    updateProcessAvailability();
+    if (!isProcessing) return;
+    const requested = window.StudentFlowQueue?.pause();
+    if (requested) {
+      processPause.disabled = true;
+      processMessage.textContent = "Permintaan PAUSE diterima. Menyelesaikan rekod semasa...";
+    }
   });
 
   function activateElementPicker() {
