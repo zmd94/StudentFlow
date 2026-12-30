@@ -162,6 +162,13 @@ Maklumat ini menerangkan tingkah laku kod versi semasa dan bukan jaminan untuk v
 
 ## Lesen
 
-Repositori ini **belum mempunyai fail lesen (LICENSE)** dan belum menetapkan lesen sumber terbuka. Oleh itu, tiada kebenaran tambahan diberikan untuk menyalin, mengubah suai, mengedarkan atau menerbitkan semula kod ini. Semua hak cipta terpelihara oleh pemilik repositori, tertakluk kepada undang-undang yang berkenaan.
+Projek ini menggunakan **[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)**. Teks penuh lesen disertakan dalam fail [LICENSE](./LICENSE).
 
-Jika mahu membenarkan penggunaan atau sumbangan pihak lain dengan syarat tertentu, pemilik repositori perlu memilih dan menambah lesen yang sesuai. Kewujudan kod secara terbuka di GitHub sahaja tidak bermaksud kod tersebut berada di bawah lesen sumber terbuka.
+Secara ringkas, lesen ini membenarkan:
+- Menyalin dan berkongsi StudentFlow.
+- Mengubah suai kod dan menghasilkan karya terbitan.
+- Menggunakan, mengubah suai dan mengedarkan kod untuk tujuan bukan komersial, dengan mematuhi syarat lesen serta mengekalkan notis lesen.
+
+Lesen ini **tidak membenarkan penggunaan komersial**. Penggunaan StudentFlow atau versi ubah suainya untuk tujuan komersial memerlukan kebenaran atau lesen berasingan daripada pemegang hak.
+
+PolyForm Noncommercial ialah lesen sumber tersedia (*source-available*) dengan sekatan penggunaan komersial; ia bukan lesen sumber terbuka yang diluluskan OSI. Ringkasan ini bukan pengganti kepada teks penuh lesen.
