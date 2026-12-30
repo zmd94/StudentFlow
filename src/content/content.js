@@ -114,8 +114,7 @@
   });
   $("#process-run").addEventListener("click", () => {
     if (!savedSession?.records?.length) return;
-    processStatus.textContent = "Status: Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
-    processMessage.textContent = "Data telah disimpan. Automasi carian dan pemilihan memerlukan pengesahan aliran DOM sebelum dijalankan.";
+    processMessage.textContent = "Status: Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
   });
   $("#process-pause").addEventListener("click", () => {
     processStatus.textContent = "Status: Tiada proses automasi sedang berjalan.";
