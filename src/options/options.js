@@ -232,7 +232,6 @@
       });
       body.append(tr);
     });
-    $("#preview-summary").textContent = `${records.length} rekod murid disahkan. Data dipaparkan secara lokal dalam extension.`;
     $("#preview-section").hidden = false;
   }
 
