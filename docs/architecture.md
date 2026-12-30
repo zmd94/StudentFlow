@@ -33,22 +33,18 @@ The implementation is divided into independent layers:
 
 ## 4. Intended MOEIS workflow
 
-The user prepares a data source containing at least:
-
-- Student IC number.
-- Student full name.
-- Target class name.
+The user prepares a data source containing a student full name (required), an IC number (optional), and a target class name.
 
 The user opens the MOEIS **TETAPAN MURID** interface and uses Element Picker to identify the search field, a row checkbox, and the class dropdown. The user also configures or confirms the search-clear interaction if it is not safely handled by the search field itself.
 
 When the user presses **MULA**, StudentFlow processes eligible records sequentially:
 
-1. Search using the student's IC number.
-2. If no exact IC match is found, clear the search and search using the student's full name.
+1. Search using the student's exact full name.
+2. If no exact name match is found, search using the IC number when available.
 3. Verify that exactly one student row matches the source record. Do not act on ambiguous or uncertain results.
 4. Tick the checkbox belonging to that exact row.
-5. Set the class dropdown on that same row to the target class from the source data.
-6. Verify that the checkbox remains selected and the dropdown displays the requested class.
+5. Read the class already selected automatically by MOEIS and compare it with the saved target class. Do not change the dropdown.
+6. If the class matches, tick and verify the checkbox in that same row. If it differs, do not tick the checkbox.
 7. Clear the search field. The user has confirmed that the checked state and selected class values remain in place after the search is cleared.
 8. Continue with the next eligible student.
 
@@ -143,11 +139,12 @@ Both sources should produce the same internal record format.
 
 The internal record should preserve identity values as strings.
 
-Preferred matching order:
+Current matching order:
 
-1. Exact IC match, when an IC value is available.
-2. If no exact IC match is found, exact full-name match.
+1. Exact normalized full-name match (NAMA is required).
+2. If no exact name match is found, exact IC match when an IC value is available.
 3. If more than one candidate matches, mark the record as ambiguous and do not select a row.
+4. A unique verified student is recorded as DIJUMPAI. If the MOEIS-selected class differs from the target class, leave the checkbox untouched but retain the DIJUMPAI identity status.
 
 Name normalization may be used to help compare whitespace and letter casing, but it must not silently turn a fuzzy or partial match into permission to act. Where the full name is not unique, request manual review rather than selecting a likely candidate.
 
@@ -187,7 +184,7 @@ Report statuses should distinguish at least:
 - Failed
 - Needs review
 
-A staged record must not be searched again when the user presses MULA again within the same staging batch. The extension must preserve enough state to avoid duplicate staging within that batch.
+Each imported student record has a persistent status: BELUM BERMULA, DIJUMPAI, or BELUM DIJUMPAI. DIJUMPAI records are skipped on later runs. ULANG retries only BELUM DIJUMPAI and BELUM BERMULA records. The status is saved after each processed record and shown in the PRATONTON DATA table. The floating-panel progress reaches 0 / 0 only when every imported student has DIJUMPAI status.
 
 Do not treat “Staged” as “Submitted” or “Completed”: the final MOEIS button is user-operated. If the page is refreshed, the modal is closed, or the browser session is interrupted before the user submits, the extension must re-check the actual MOEIS state and ask the user to review uncertain records rather than blindly assuming the staging remains in place.
 
