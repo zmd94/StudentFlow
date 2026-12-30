@@ -8,6 +8,8 @@
   let workbook = null;
   let validatedRecords = null;
   let currentSourceLabel = "";
+  let savedSettings = null;
+  let savedSession = null;
 
   function selectedSource() {
     return sourceInputs.find((input) => input.checked)?.value || "excel";
@@ -236,11 +238,42 @@
   }
 
   async function loadSettings() {
-    const saved = await chrome.storage.local.get("studentFlowSettings");
-    const settings = saved.studentFlowSettings;
-    if (!settings) return;
-    $("#target-class").value = settings.targetClass || "";
-    status.textContent = "Nama kelas tersimpan dimuatkan. Muatkan dan semak semula sumber data untuk sesi ini.";
+    const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
+    savedSettings = saved.studentFlowSettings || null;
+    savedSession = saved.studentFlowSession || null;
+
+    if (savedSettings) {
+      $("#target-class").value = savedSettings.targetClass || "";
+      const source = sourceInputs.find((input) => input.value === savedSettings.sourceType);
+      if (source) source.checked = true;
+      const type = selectedSource();
+      $("#excel-source").hidden = type !== "excel";
+      $("#sheets-source").hidden = type !== "sheets";
+    }
+
+    const sessionMatchesSettings = Boolean(
+      savedSession?.ready &&
+      Array.isArray(savedSession.records) &&
+      savedSession.records.length > 0 &&
+      savedSettings?.targetClass &&
+      savedSession.targetClass === savedSettings.targetClass
+    );
+
+    if (sessionMatchesSettings) {
+      validatedRecords = savedSession.records;
+      currentSourceLabel = savedSettings.sourceLabel || "";
+      renderPreview(validatedRecords);
+      const savedDate = savedSession.savedAt
+        ? new Date(savedSession.savedAt).toLocaleString("ms-MY")
+        : "tarikh tidak direkodkan";
+      const summary = $("#validation-summary");
+      summary.hidden = false;
+      summary.className = "validation-summary success";
+      summary.textContent = `Data sesi tersimpan dimuatkan: ${validatedRecords.length} rekod murid. Disimpan pada ${savedDate}. Data ini boleh digunakan semula tanpa memuat naik sumber sekali lagi.`;
+      status.textContent = "Data murid dan nama kelas daripada sesi terdahulu berjaya dimuatkan.";
+    } else if (savedSettings) {
+      status.textContent = "Nama kelas tersimpan dimuatkan. Tiada dataset sesi yang sah; muatkan dan semak sumber data untuk memulakan sesi baharu.";
+    }
   }
 
   sourceInputs.forEach((input) => input.addEventListener("change", updateSourcePanel));
@@ -265,18 +298,26 @@
     status.textContent = "Menyimpan tetapan dan data sesi...";
     try {
       const settings = {
-        sourceType: selectedSource(),
+        sourceType: workbook ? selectedSource() : (savedSettings?.sourceType || selectedSource()),
         targetClass,
-        worksheet: $("#worksheet-select").value,
-        sourceLabel: currentSourceLabel,
+        worksheet: workbook ? $("#worksheet-select").value : (savedSettings?.worksheet || ""),
+        sourceLabel: currentSourceLabel || savedSettings?.sourceLabel || "",
         dataValidated: true,
         recordCount: validatedRecords.length
       };
+      const nextSession = {
+        records: validatedRecords,
+        targetClass,
+        ready: true,
+        savedAt: savedSession?.records === validatedRecords ? savedSession.savedAt : Date.now()
+      };
       await chrome.storage.local.set({
         studentFlowSettings: settings,
-        studentFlowSession: { records: validatedRecords, targetClass, ready: true, savedAt: Date.now() }
+        studentFlowSession: nextSession
       });
-      status.textContent = `Tetapan disimpan. ${validatedRecords.length} rekod sedia untuk diproses melalui tetingkap terapung.`;
+      savedSettings = settings;
+      savedSession = nextSession;
+      status.textContent = `Tetapan disimpan. ${validatedRecords.length} rekod murid sedia untuk digunakan.`;
     } catch (error) {
       status.textContent = "Gagal menyimpan tetapan: " + (error?.message || "Ralat tidak diketahui.");
     } finally {
