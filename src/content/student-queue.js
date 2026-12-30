@@ -148,7 +148,7 @@
         if (stopRequested || pauseRequested) break;
 
         const record = records[i];
-        emit(callbacks, "record_started", { name: String(record?.name || "") });
+        emit(callbacks, "record_started", { name: String(record?.name || ""), sourceIndex: Number.isInteger(record?._sourceIndex) ? record._sourceIndex : i });
         let outcome;
         try {
           outcome = await processRecord(record, String(targetClass).trim());
@@ -158,12 +158,12 @@
 
         reports[i] = { status: outcome.status || "failed", reason: outcome.reason || null };
         if (outcome.displayedClass) reports[i].displayedClass = outcome.displayedClass;
-        emit(callbacks, "record_finished", { report: { ...reports[i] } });
+        emit(callbacks, "record_finished", { report: { ...reports[i] }, sourceIndex: Number.isInteger(record?._sourceIndex) ? record._sourceIndex : i });
 
         const cleared = await clearSearch();
         if (cleared.status !== "cleared") {
           reports[i] = { status: "failed", reason: "search_clear_" + cleared.status };
-          emit(callbacks, "record_finished", { report: { ...reports[i] } });
+          emit(callbacks, "record_finished", { report: { ...reports[i] }, sourceIndex: Number.isInteger(record?._sourceIndex) ? record._sourceIndex : i });
           stopRequested = true;
         }
         currentIndex = i + 1;
