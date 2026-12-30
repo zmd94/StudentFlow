@@ -26,8 +26,12 @@
       return { status: "not_found", infoText: text };
     }
 
-    if (start > 0 && end >= start && total > 0) {
-      return { status: "found", infoText: text };
+    if (start === 1 && end === 1 && total === 1) {
+      return { status: "found", count: 1, infoText: text };
+    }
+
+    if (start > 0 && end >= start && total > 1) {
+      return { status: "ambiguous", count: total, infoText: text };
     }
 
     return { status: "unverified", infoText: text };
