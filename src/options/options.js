@@ -162,12 +162,12 @@
       }
       headerMap.set(title, col);
     }
-    if (!headerMap.has("NAMA") || !headerMap.has("IC")) {
-      result.textContent = 'Format pengepala tidak sah. Pengepala wajib ialah "NAMA" dan "IC". "BIL" adalah pilihan.';
+    if (!headerMap.has("NAMA")) {
+      result.textContent = 'Format pengepala tidak sah. Pengepala wajib ialah "NAMA". "IC" dan "BIL" adalah pilihan.';
       return;
     }
     const nameCol = headerMap.get("NAMA");
-    const icCol = headerMap.get("IC");
+    const icCol = headerMap.has("IC") ? headerMap.get("IC") : null;
     const bilCol = headerMap.has("BIL") ? headerMap.get("BIL") : null;
     const records = [];
     let missingName = 0;
@@ -178,7 +178,7 @@
 
     for (let row = 1; row <= range.e.r; row += 1) {
       const name = cellText(sheet[XLSX.utils.encode_cell({ r: row, c: nameCol })]);
-      const icCell = sheet[XLSX.utils.encode_cell({ r: row, c: icCol })];
+      const icCell = icCol === null ? null : sheet[XLSX.utils.encode_cell({ r: row, c: icCol })];
       const ic = cellText(icCell);
       const bil = bilCol === null ? String(records.length + 1) : cellText(sheet[XLSX.utils.encode_cell({ r: row, c: bilCol })]);
       if (!name && !ic && !bil) {
