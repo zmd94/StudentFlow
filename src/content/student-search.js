@@ -97,8 +97,8 @@
       }
 
       const readSnapshot = () => ({
-        infoText: (info.innerText || info.textContent || "").replace(/\\s+/g, " ").trim(),
-        rowsText: (tbody.innerText || tbody.textContent || "").replace(/\\s+/g, " ").trim()
+        infoText: (info.innerText || info.textContent || "").replace(/\s+/g, " ").trim(),
+        rowsText: (tbody.innerText || tbody.textContent || "").replace(/\s+/g, " ").trim()
       });
       const baseline = readSnapshot();
 
