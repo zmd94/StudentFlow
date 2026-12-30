@@ -71,10 +71,13 @@
     });
   });
 
-  $("#settings-button").addEventListener("click", () => {
-    chrome.runtime.sendMessage({ type: "STUDENTFLOW_OPEN_OPTIONS" }, () => {
-      if (chrome.runtime.lastError) {
-        status.textContent = "Halaman tetapan tidak dapat dibuka. Cuba reload extension.";
+  $("#settings-button").addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    status.textContent = "Membuka tetapan StudentFlow...";
+    chrome.runtime.sendMessage({ type: "STUDENTFLOW_OPEN_OPTIONS" }, (response) => {
+      if (chrome.runtime.lastError || !response?.ok) {
+        status.textContent = "Tetapan tidak dapat dibuka. Reload extension di chrome://extensions dan cuba lagi.";
       }
     });
   });
