@@ -473,10 +473,9 @@
     miniHandle.style.display = "none";
     host.classList.remove("hidden");
     host.style.width = "min(310px,calc(100vw - 24px))";
-    if (processPanel.classList.contains("visible")) {
-      processPanel.style.display = elementPickerEnabled ? "none" : "";
-    }
-    $(".panel").style.display = elementPickerEnabled ? "" : "none";
+    processPanel.classList.add("visible");
+    processPanel.style.display = elementPickerEnabled ? "none" : "block";
+    $(".panel").style.display = elementPickerEnabled ? "block" : "none";
   });
 
   window.addEventListener("resize", () => {
