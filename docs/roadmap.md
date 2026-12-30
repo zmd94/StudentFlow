@@ -29,7 +29,9 @@
 - [ ] Add local Excel import.
 - [ ] Add worksheet and column selection for IC, full name, and target class.
 - [ ] Validate IC and full-name fields as text.
-- [ ] Implement queue, progress, pause, and stop.
+- [x] Implement sequential queue, progress, pause, and resume.
+- [x] Add persistent student matching statuses and skip DIJUMPAI records on repeat searches.
+- [x] Add ULANG for unresolved records and 0 / 0 completion state.
 - [ ] Track staged records separately from submitted records.
 - [ ] Add synthetic-data tests.
 
