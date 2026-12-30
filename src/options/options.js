@@ -5,6 +5,9 @@
   const status = $("#status");
   const saveButton = $("#save-button");
   const sourceInputs = [...document.querySelectorAll('input[name="sourceType"]')];
+  let workbook = null;
+  let validatedRecords = null;
+  let currentSourceLabel = "";
 
   function selectedSource() {
     return sourceInputs.find((input) => input.checked)?.value || "excel";
@@ -14,6 +17,16 @@
     const type = selectedSource();
     $("#excel-source").hidden = type !== "excel";
     $("#sheets-source").hidden = type !== "sheets";
+    resetValidation();
+    workbook = null;
+    $("#source-details").hidden = true;
+  }
+
+  function resetValidation() {
+    validatedRecords = null;
+    $("#preview-section").hidden = true;
+    $("#validation-summary").hidden = true;
+    $("#validate-data").disabled = true;
   }
 
   function isGoogleSheetsUrl(value) {
@@ -27,289 +40,244 @@
     }
   }
 
-  async function loadSettings() {
-    if (!chrome.storage?.local) {
-      status.textContent = "Chrome Storage tidak tersedia. Semak kebenaran extension.";
-      return;
-    }
-    const saved = await chrome.storage.local.get("studentFlowSettings");
-    const settings = saved.studentFlowSettings;
-    if (!settings) return;
-
-    sourceInputs.forEach((input) => { input.checked = input.value === settings.sourceType; });
-    $("#sheets-url").value = settings.sheetsUrl || "";
-    $("#ic-column").value = settings.icColumn || "";
-    $("#name-column").value = settings.nameColumn || "";
-    $("#target-class").value = settings.targetClass || "";
-    updateSourcePanel();
-    status.textContent = "Tetapan tersimpan dimuatkan.";
+  function getGoogleSheetExportUrl(value) {
+    const url = new URL(value);
+    const match = url.pathname.match(/^\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (!match) throw new Error("URL Google Sheets tidak sah.");
+    return `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=xlsx`;
   }
 
-  sourceInputs.forEach((input) => input.addEventListener("change", updateSourcePanel));
-  let workbook = null;
-
-  function cellDisplayValue(cell) {
+  function cellText(cell) {
     if (!cell) return "";
     return String(XLSX.utils.format_cell(cell) || "").trim();
   }
 
   function currentSheet() {
-    if (!workbook) return null;
-    return workbook.Sheets[$("#worksheet-select").value];
+    return workbook?.Sheets[$("#worksheet-select").value] || null;
+  }
+
+  function showWorkbook(nextWorkbook, label) {
+    workbook = nextWorkbook;
+    currentSourceLabel = label;
+    if (!workbook.SheetNames.length) throw new Error("Fail tidak mengandungi helaian.");
+    const select = $("#worksheet-select");
+    select.replaceChildren(...workbook.SheetNames.map((name) => new Option(name, name)));
+    select.disabled = false;
+    $("#source-details").hidden = false;
+    inspectWorksheet();
+    $("#validate-data").disabled = false;
   }
 
   function inspectWorksheet() {
+    resetValidation();
     const sheet = currentSheet();
-    const headerRow = 1;
-    const summary = $("#workbook-summary");
-    const preview = $("#header-preview");
     if (!sheet || !sheet["!ref"]) {
-      summary.textContent = "Helaian ini kosong atau tidak mempunyai julat data.";
-      preview.hidden = true;
+      $("#workbook-summary").textContent = "Helaian ini kosong atau tidak mempunyai data.";
+      $("#validate-data").disabled = true;
       return;
     }
-
     const range = XLSX.utils.decode_range(sheet["!ref"]);
-    const rowIndex = 0;
-    if (rowIndex < range.s.r || rowIndex > range.e.r) {
-      summary.textContent = "Baris pengepala berada di luar julat data helaian.";
-      preview.hidden = true;
-      return;
-    }
-
     const headers = [];
     for (let col = range.s.c; col <= range.e.c; col += 1) {
-      const address = XLSX.utils.encode_cell({ r: rowIndex, c: col });
-      const title = cellDisplayValue(sheet[address]);
-      if (title) headers.push({ title, column: XLSX.utils.encode_col(col) });
+      const title = cellText(sheet[XLSX.utils.encode_cell({ r: 0, c: col })]);
+      if (title) headers.push(`${XLSX.utils.encode_col(col)}: ${title}`);
     }
-
     let dataRows = 0;
-    for (let row = rowIndex + 1; row <= range.e.r; row += 1) {
-      const hasValue = Array.from({ length: range.e.c - range.s.c + 1 }, (_, offset) => {
-        const address = XLSX.utils.encode_cell({ r: row, c: range.s.c + offset });
-        return cellDisplayValue(sheet[address]) !== "";
-      }).some(Boolean);
+    for (let row = 1; row <= range.e.r; row += 1) {
+      let hasValue = false;
+      for (let col = range.s.c; col <= range.e.c; col += 1) {
+        if (cellText(sheet[XLSX.utils.encode_cell({ r: row, c: col })])) hasValue = true;
+      }
       if (hasValue) dataRows += 1;
     }
-
-    summary.textContent = headers.length
-      ? `Helaian: ${$("#worksheet-select").value} · ${headers.length} lajur dikesan · ${dataRows} baris data`
-      : "Tiada tajuk lajur dikesan pada baris pengepala yang dipilih.";
-
-    if (headers.length) {
-      const normalizedTitles = headers.map(({ title }) => normalizedHeader(title));
-      const icCandidates = ["IC", "NO IC", "NO. IC", "NO KP", "NO. KP", "NOKP", "NO KAD PENGENALAN"];
-      const nameCandidates = ["NAMA", "NAMA MURID", "NAMA PENUH", "FULL NAME"];
-      if (!$("#ic-column").value.trim()) {
-        const match = icCandidates.find((candidate) => normalizedTitles.includes(candidate));
-        if (match) $("#ic-column").value = headers.find(({ title }) => normalizedHeader(title) === match).title;
-      }
-      if (!$("#name-column").value.trim()) {
-        const match = nameCandidates.find((candidate) => normalizedTitles.includes(candidate));
-        if (match) $("#name-column").value = headers.find(({ title }) => normalizedHeader(title) === match).title;
-      }
-    }
-
-    preview.hidden = headers.length === 0;
-    preview.replaceChildren();
-    if (headers.length) {
-      const heading = document.createElement("strong");
-      heading.textContent = "Tajuk lajur dikesan";
-      preview.append(heading);
-      const list = document.createElement("div");
-      list.className = "header-list";
-      headers.forEach(({ title, column }) => {
-        const item = document.createElement("span");
-        item.textContent = `${column}: ${title}`;
-        list.append(item);
-      });
-      preview.append(list);
-    }
+    $("#workbook-summary").textContent = `Helaian: ${$("#worksheet-select").value} · ${headers.length} lajur dikesan · ${dataRows} baris data\n${headers.join("  |  ")}`;
+    $("#validate-data").disabled = false;
   }
 
   async function readExcelFile(file) {
     workbook = null;
-    $("#excel-file-details").hidden = !file;
-    $("#worksheet-select").disabled = true;
-    $("#validate-excel").disabled = true;
-    $("#validation-summary").hidden = true;
-    $("#worksheet-select").replaceChildren();
-    $("#header-preview").hidden = true;
-    $("#workbook-summary").textContent = "Sedang membaca fail secara lokal...";
+    resetValidation();
+    $("#source-details").hidden = true;
     if (!file) return;
-
     if (!/\.xlsx$/i.test(file.name)) {
-      $("#workbook-summary").textContent = "Format fail tidak disokong. Pilih fail .xlsx.";
-      return;
-    }
-    if (typeof XLSX === "undefined") {
-      $("#workbook-summary").textContent = "Pustaka Excel tidak berjaya dimuatkan. Muat semula halaman tetapan.";
-      return;
-    }
-
-    try {
-      const bytes = await file.arrayBuffer();
-      workbook = XLSX.read(bytes, { type: "array", cellNF: true, cellText: true, cellDates: false });
-      if (!workbook.SheetNames.length) throw new Error("Fail tidak mengandungi helaian.");
-      const select = $("#worksheet-select");
-      select.replaceChildren(...workbook.SheetNames.map((name) => new Option(name, name)));
-      select.disabled = false;
-        $("#validate-excel").disabled = false;
-      inspectWorksheet();
-    } catch (error) {
-      workbook = null;
-      $("#workbook-summary").textContent = "Gagal membaca fail Excel: " + (error?.message || "Format fail tidak sah.");
-      $("#worksheet-select").replaceChildren(new Option("Fail tidak dapat dibaca", ""));
-    }
-  }
-
-  $("#excel-file").addEventListener("change", () => {
-    readExcelFile($("#excel-file").files[0]);
-  });
-  $("#worksheet-select").addEventListener("change", inspectWorksheet);
-
-  function normalizedHeader(value) {
-    return String(value || "").trim().replace(/\s+/g, " ").toLocaleUpperCase();
-  }
-
-  function rawCellValue(cell) {
-    if (!cell) return "";
-    if (cell.t === "s" || cell.t === "str") return String(cell.v ?? "").trim();
-    return cellDisplayValue(cell);
-  }
-
-  function validateExcelData() {
-    const result = $("#validation-summary");
-    const sheet = currentSheet();
-    const icHeader = normalizedHeader($("#ic-column").value);
-    const nameHeader = normalizedHeader($("#name-column").value);
-    const headerRow = 1;
-
-    result.hidden = false;
-    result.className = "validation-summary error";
-    if (!sheet || !sheet["!ref"]) {
-      result.textContent = "Pilih fail Excel dan helaian yang mempunyai data terlebih dahulu.";
-      return;
-    }
-    if (!icHeader || !nameHeader || icHeader === nameHeader) {
-      result.textContent = "Masukkan dua tajuk lajur yang berbeza: IC dan nama penuh.";
-      return;
-    }
-
-    const range = XLSX.utils.decode_range(sheet["!ref"]);
-    const headerMap = new Map();
-    for (let col = range.s.c; col <= range.e.c; col += 1) {
-      const address = XLSX.utils.encode_cell({ r: headerRow - 1, c: col });
-      const title = normalizedHeader(cellDisplayValue(sheet[address]));
-      if (title) {
-        if (headerMap.has(title)) {
-          result.textContent = `Tajuk lajur "${title}" muncul lebih daripada sekali. Sila betulkan baris pengepala.`;
-          return;
-        }
-        headerMap.set(title, col);
-      }
-    }
-
-    const icCol = headerMap.get(icHeader);
-    const nameCol = headerMap.get(nameHeader);
-    if (icCol === undefined || nameCol === undefined) {
-      const found = [...headerMap.keys()].join(", ") || "Tiada";
-      result.textContent = `Lajur IC atau nama tidak ditemui. Tajuk yang dikesan: ${found}.`;
-      return;
-    }
-
-    let nameReady = 0;
-    let withIC = 0;
-    let missingIC = 0;
-    let missingName = 0;
-    let duplicateIC = 0;
-    let blankRows = 0;
-    const seenIC = new Set();
-    const duplicateSet = new Set();
-
-    for (let row = headerRow; row <= range.e.r; row += 1) {
-      const icAddress = XLSX.utils.encode_cell({ r: row, c: icCol });
-      const nameAddress = XLSX.utils.encode_cell({ r: row, c: nameCol });
-      const icCell = sheet[icAddress];
-      const nameCell = sheet[nameAddress];
-      const ic = rawCellValue(icCell);
-      const name = rawCellValue(nameCell);
-
-      if (!ic && !name) {
-        blankRows += 1;
-        continue;
-      }
-      if (!ic) missingIC += 1;
-      if (!name) missingName += 1;
-      if (name) nameReady += 1;
-      if (ic && name) withIC += 1;
-
-      if (ic) {
-        const key = ic.replace(/\s+/g, "");
-        if (seenIC.has(key) && !duplicateSet.has(key)) {
-          duplicateSet.add(key);
-          duplicateIC += 1;
-        }
-        seenIC.add(key);
-      }
-    }
-
-    const numericIC = [...Array(range.e.r - headerRow + 1)].some((_, offset) => {
-      const cell = sheet[XLSX.utils.encode_cell({ r: headerRow + offset, c: icCol })];
-      return cell && cell.t === "n" && !cell.z;
-    });
-    const warnings = [];
-    if (numericIC) warnings.push("Sebahagian IC disimpan sebagai nombor tanpa format paparan; sifar di hadapan mungkin telah hilang dalam fail asal.");
-    if (duplicateIC) warnings.push(`${duplicateIC} nombor IC berulang dikesan; rekod ini tidak boleh dipilih secara automatik tanpa semakan.`);
-
-    result.className = warnings.length || missingName ? "validation-summary warning" : "validation-summary success";
-    result.textContent = [
-      `Semakan selesai: ${nameReady} baris mempunyai nama untuk diproses; ${withIC} daripadanya turut mempunyai IC.`,
-      `${missingIC} baris tanpa IC (akan menggunakan carian nama); ${missingName} baris tanpa nama; ${blankRows} baris kosong.`,
-      `${duplicateIC} nombor IC berulang.`,
-      ...warnings
-    ].join(" ");
-  }
-
-  $("#validate-excel").addEventListener("click", validateExcelData);
-  $("#ic-column").addEventListener("input", () => { $("#validation-summary").hidden = true; });
-  $("#name-column").addEventListener("input", () => { $("#validation-summary").hidden = true; });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const sourceType = selectedSource();
-    const file = $("#excel-file").files[0];
-    const sheetsUrl = $("#sheets-url").value.trim();
-    const icColumn = $("#ic-column").value.trim();
-    const nameColumn = $("#name-column").value.trim();
-    const targetClass = $("#target-class").value.trim();
-
-    if (sourceType === "excel" && !file) {
-      status.textContent = "Pilih fail Excel (.xlsx) terlebih dahulu.";
-      $("#excel-file").focus();
-      return;
-    }
-    if (sourceType === "excel" && !/\.xlsx$/i.test(file.name)) {
       status.textContent = "Format fail tidak disokong. Pilih fail .xlsx.";
       return;
     }
-    if (sourceType === "sheets" && !isGoogleSheetsUrl(sheetsUrl)) {
+    try {
+      const bytes = await file.arrayBuffer();
+      const parsed = XLSX.read(bytes, { type: "array", cellNF: true, cellText: true, cellDates: false });
+      showWorkbook(parsed, file.name);
+      status.textContent = "Fail Excel berjaya dibaca secara lokal.";
+    } catch (error) {
+      status.textContent = "Gagal membaca fail Excel: " + (error?.message || "Format fail tidak sah.");
+    }
+  }
+
+  async function loadGoogleSheets() {
+    const url = $("#sheets-url").value.trim();
+    if (!isGoogleSheetsUrl(url)) {
       status.textContent = "Masukkan URL Google Sheets yang sah.";
-      $("#sheets-url").focus();
       return;
     }
-    if (!icColumn || !nameColumn || !targetClass) {
-      status.textContent = "Lengkapkan pemetaan lajur IC, nama dan kelas sasaran.";
+    const button = $("#load-sheets");
+    button.disabled = true;
+    button.textContent = "SEDANG MEMUATKAN...";
+    resetValidation();
+    $("#source-details").hidden = true;
+    try {
+      const response = await fetch(getGoogleSheetExportUrl(url), { credentials: "omit" });
+      if (!response.ok) throw new Error(`Google Sheets tidak dapat dimuatkan (HTTP ${response.status}). Semak perkongsian Viewer.`);
+      const bytes = await response.arrayBuffer();
+      const parsed = XLSX.read(bytes, { type: "array", cellNF: true, cellText: true, cellDates: false });
+      showWorkbook(parsed, "Google Sheets");
+      status.textContent = "Google Sheets berjaya dimuatkan.";
+    } catch (error) {
+      status.textContent = error?.message || "Gagal memuatkan Google Sheets.";
+    } finally {
+      button.disabled = false;
+      button.textContent = "MUATKAN GOOGLE SHEETS";
+    }
+  }
+
+  function validateData() {
+    const result = $("#validation-summary");
+    const sheet = currentSheet();
+    result.hidden = false;
+    result.className = "validation-summary error";
+    resetPreviewOnly();
+    if (!sheet || !sheet["!ref"]) {
+      result.textContent = "Pilih helaian yang mempunyai data terlebih dahulu.";
       return;
+    }
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+    const headerMap = new Map();
+    for (let col = range.s.c; col <= range.e.c; col += 1) {
+      const title = cellText(sheet[XLSX.utils.encode_cell({ r: 0, c: col })]).replace(/\s+/g, " ").toUpperCase();
+      if (!title) continue;
+      if (headerMap.has(title)) {
+        result.textContent = `Tajuk lajur "${title}" berulang. Sila betulkan pengepala.`;
+        return;
+      }
+      headerMap.set(title, col);
+    }
+    if (!headerMap.has("NAMA") || !headerMap.has("IC")) {
+      result.textContent = 'Format pengepala tidak sah. Pengepala wajib ialah "NAMA" dan "IC". "BIL" adalah pilihan.';
+      return;
+    }
+    const nameCol = headerMap.get("NAMA");
+    const icCol = headerMap.get("IC");
+    const bilCol = headerMap.has("BIL") ? headerMap.get("BIL") : null;
+    const records = [];
+    let missingName = 0;
+    let blankRows = 0;
+    let missingIC = 0;
+    const seenIC = new Set();
+    const duplicateIC = new Set();
+
+    for (let row = 1; row <= range.e.r; row += 1) {
+      const name = cellText(sheet[XLSX.utils.encode_cell({ r: row, c: nameCol })]);
+      const icCell = sheet[XLSX.utils.encode_cell({ r: row, c: icCol })];
+      const ic = cellText(icCell);
+      const bil = bilCol === null ? String(records.length + 1) : cellText(sheet[XLSX.utils.encode_cell({ r: row, c: bilCol })]);
+      if (!name && !ic && !bil) {
+        blankRows += 1;
+        continue;
+      }
+      if (!name) {
+        missingName += 1;
+        continue;
+      }
+      if (!ic) missingIC += 1;
+      if (ic) {
+        const key = ic.replace(/\s+/g, "");
+        if (seenIC.has(key)) duplicateIC.add(key);
+        seenIC.add(key);
+      }
+      records.push({ bil: bil || String(records.length + 1), name, ic });
     }
 
-    const settings = { sourceType, sheetsUrl: sourceType === "sheets" ? sheetsUrl : "", icColumn, nameColumn, targetClass };
+    if (missingName > 0) {
+      result.textContent = `Semakan gagal: ${missingName} baris mempunyai IC/BIL atau kandungan lain tetapi tiada NAMA. Lengkapkan nama sebelum meneruskan.`;
+      return;
+    }
+    if (records.length === 0) {
+      result.textContent = "Semakan gagal: tiada rekod murid ditemui.";
+      return;
+    }
+    if (duplicateIC.size) {
+      result.className = "validation-summary warning";
+    } else {
+      result.className = "validation-summary success";
+    }
+    validatedRecords = records;
+    result.textContent = `Semakan lulus: ${records.length} rekod murid. ${missingIC} tanpa IC (akan menggunakan carian nama); ${blankRows} baris kosong; ${duplicateIC.size} IC berulang.`;
+    renderPreview(records);
+  }
+
+  function resetPreviewOnly() {
+    validatedRecords = null;
+    $("#preview-section").hidden = true;
+    $("#preview-table tbody").replaceChildren();
+  }
+
+  function renderPreview(records) {
+    const body = $("#preview-table tbody");
+    body.replaceChildren();
+    records.forEach((record, index) => {
+      const tr = document.createElement("tr");
+      [record.bil || String(index + 1), record.name, record.ic || "—"].forEach((value) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      });
+      body.append(tr);
+    });
+    $("#preview-summary").textContent = `${records.length} rekod murid disahkan. Data dipaparkan secara lokal dalam extension.`;
+    $("#preview-section").hidden = false;
+  }
+
+  async function loadSettings() {
+    const saved = await chrome.storage.local.get("studentFlowSettings");
+    const settings = saved.studentFlowSettings;
+    if (!settings) return;
+    $("#target-class").value = settings.targetClass || "";
+    status.textContent = "Nama kelas tersimpan dimuatkan. Muatkan dan semak semula sumber data untuk sesi ini.";
+  }
+
+  sourceInputs.forEach((input) => input.addEventListener("change", updateSourcePanel));
+  $("#excel-file").addEventListener("change", () => readExcelFile($("#excel-file").files[0]));
+  $("#worksheet-select").addEventListener("change", inspectWorksheet);
+  $("#load-sheets").addEventListener("click", loadGoogleSheets);
+  $("#validate-data").addEventListener("click", validateData);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const targetClass = $("#target-class").value.trim();
+    if (!validatedRecords?.length) {
+      status.textContent = "Muatkan dan luluskan semakan data terlebih dahulu.";
+      return;
+    }
+    if (!targetClass) {
+      status.textContent = "Masukkan nama kelas sebelum menyimpan tetapan.";
+      $("#target-class").focus();
+      return;
+    }
     saveButton.disabled = true;
-    status.textContent = "Menyimpan tetapan...";
+    status.textContent = "Menyimpan tetapan dan data sesi...";
     try {
-      await chrome.storage.local.set({ studentFlowSettings: settings });
-      status.textContent = "Tetapan berjaya disimpan. Import dan pengesahan data akan diaktifkan dalam langkah seterusnya.";
+      const settings = {
+        sourceType: selectedSource(),
+        targetClass,
+        worksheet: $("#worksheet-select").value,
+        sourceLabel: currentSourceLabel,
+        dataValidated: true,
+        recordCount: validatedRecords.length
+      };
+      await chrome.storage.local.set({
+        studentFlowSettings: settings,
+        studentFlowSession: { records: validatedRecords, targetClass, ready: true, savedAt: Date.now() }
+      });
+      status.textContent = `Tetapan disimpan. ${validatedRecords.length} rekod sedia untuk diproses melalui tetingkap terapung.`;
     } catch (error) {
       status.textContent = "Gagal menyimpan tetapan: " + (error?.message || "Ralat tidak diketahui.");
     } finally {
