@@ -195,7 +195,7 @@
         if (seenIC.has(key)) duplicateIC.add(key);
         seenIC.add(key);
       }
-      records.push({ bil: bil || String(records.length + 1), name, ic });
+      records.push({ bil: bil || String(records.length + 1), name, ic, status: "BELUM BERMULA" });
     }
 
     if (missingName > 0) {
@@ -227,9 +227,10 @@
     body.replaceChildren();
     records.forEach((record, index) => {
       const tr = document.createElement("tr");
-      [record.bil || String(index + 1), record.name, record.ic || "—"].forEach((value) => {
+      [record.bil || String(index + 1), record.name, record.ic || "—", record.status || "BELUM BERMULA"].forEach((value, columnIndex) => {
         const td = document.createElement("td");
         td.textContent = value;
+        if (columnIndex === 3) td.className = "student-status " + (value === "DIJUMPAI" ? "found" : value === "BELUM DIJUMPAI" ? "missing" : "pending");
         tr.append(td);
       });
       body.append(tr);
@@ -260,16 +261,18 @@
     );
 
     if (sessionMatchesSettings) {
-      validatedRecords = savedSession.records;
+      validatedRecords = savedSession.records.map((record) => ({ ...record, status: record.status || "BELUM BERMULA" }));
       currentSourceLabel = savedSettings.sourceLabel || "";
       renderPreview(validatedRecords);
+      const foundCount = validatedRecords.filter((record) => record.status === "DIJUMPAI").length;
+      const pendingCount = validatedRecords.length - foundCount;
       const savedDate = savedSession.savedAt
         ? new Date(savedSession.savedAt).toLocaleString("ms-MY")
         : "tarikh tidak direkodkan";
       const summary = $("#validation-summary");
       summary.hidden = false;
       summary.className = "validation-summary success";
-      summary.textContent = `Data sesi tersimpan dimuatkan: ${validatedRecords.length} rekod murid. Disimpan pada ${savedDate}. Data ini boleh digunakan semula tanpa memuat naik sumber sekali lagi.`;
+      summary.textContent = `Data sesi tersimpan: ${validatedRecords.length} murid · ${foundCount} dijumpai · ${pendingCount} belum dijumpai/bermula. Disimpan pada ${savedDate}.`;
       status.textContent = "Data murid dan nama kelas daripada sesi terdahulu berjaya dimuatkan.";
     } else if (savedSettings) {
       status.textContent = "Nama kelas tersimpan dimuatkan. Tiada dataset sesi yang sah; muatkan dan semak sumber data untuk memulakan sesi baharu.";
