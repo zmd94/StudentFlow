@@ -61,6 +61,7 @@
   let isModalReady = false;
   let isProcessing = false;
   let isReady = false;
+  let isComplete = false;
   let pickerActive = false;
   let availabilityTimer = null;
 
@@ -109,8 +110,12 @@
       processMessage.textContent = "Data sesi tersimpan disahkan. Modal dan jadual MOEIS dikesan.";
     }
     // Both controls are available only while the readiness badge is exactly "Sedia".
-    processRun.disabled = !(isReady && !isProcessing);
+    processRun.disabled = !(isReady && !isProcessing && !isComplete);
     processPause.disabled = !(isReady && isProcessing);
+    if (isComplete) {
+      processRun.textContent = "✓ SELESAI";
+      processPause.disabled = true;
+    }
   }
 
   function isValidStoredSession(settings, session) {
@@ -136,8 +141,10 @@
       const session = saved.studentFlowSession;
       hasValidSession = isValidStoredSession(settings, session);
       savedSession = hasValidSession ? session : null;
-      processCount.textContent = `0 / ${hasValidSession ? session.records.length : 0}`;
-      processFill.style.width = "0%";
+      const remaining = hasValidSession ? session.records.filter((record) => record.status !== "DIJUMPAI").length : 0;
+      isComplete = Boolean(hasValidSession && remaining === 0);
+      processCount.textContent = isComplete ? "0 / 0" : `${remaining} / ${remaining}`;
+      processFill.style.width = isComplete ? "100%" : "0%";
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
@@ -179,7 +186,7 @@
 
   refreshStartAvailability();
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local" && (changes.studentFlowSettings || changes.studentFlowSession)) refreshStartAvailability();
+    if (areaName === "local" && (changes.studentFlowSettings || (changes.studentFlowSession && !isProcessing))) refreshStartAvailability();
   });
 
 
@@ -200,6 +207,38 @@
     });
   });
   let queuePaused = false;
+  let activeQueueRecords = null;
+  let persistenceChain = Promise.resolve();
+
+  function remainingRecords() {
+    return (savedSession?.records || []).filter((record) => record.status !== "DIJUMPAI");
+  }
+
+  async function persistSession() {
+    if (!savedSession) return;
+    const snapshot = {
+      ...savedSession,
+      records: savedSession.records.map((record) => ({ ...record }))
+    };
+    persistenceChain = persistenceChain.then(() => chrome.storage.local.set({ studentFlowSession: snapshot }));
+    await persistenceChain;
+  }
+
+  function updateProgress(remaining, runTotal, processed) {
+    if (remaining === 0) {
+      processCount.textContent = "0 / 0";
+      processFill.style.width = "100%";
+      isComplete = true;
+      processRun.textContent = "✓ SELESAI";
+      processRun.disabled = true;
+      processPause.disabled = true;
+      return;
+    }
+    isComplete = false;
+    processCount.textContent = `${remaining} / ${runTotal}`;
+    processFill.style.width = `${Math.round((processed / Math.max(1, runTotal)) * 100)}%`;
+  }
+
   processRun.addEventListener("click", async () => {
     updateProcessAvailability();
     if (!isReady || processRun.disabled || !savedSession?.records?.length) return;
@@ -209,66 +248,105 @@
       return;
     }
 
+    if (!resuming) {
+      const pending = remainingRecords();
+      if (!pending.length) {
+        isComplete = true;
+        processCount.textContent = "0 / 0";
+        processRun.textContent = "✓ SELESAI";
+        processRun.disabled = true;
+        processPause.disabled = true;
+        return;
+      }
+      activeQueueRecords = pending.map((record) => ({
+        ...record,
+        _sourceIndex: savedSession.records.indexOf(record)
+      }));
+    }
+    if (!activeQueueRecords?.length) {
+      queuePaused = false;
+      processMessage.textContent = "Tiada rekod belum dijumpai untuk diproses.";
+      await refreshStartAvailability();
+      return;
+    }
+
     isProcessing = true;
     processRun.disabled = true;
     processPause.disabled = false;
-    if (!resuming) {
-      processCount.textContent = `0 / ${savedSession.records.length}`;
-      processFill.style.width = "0%";
-    }
-    processMessage.textContent = resuming ? "Menyambung pemprosesan..." : "Memulakan pemprosesan rekod murid...";
-    const total = savedSession.records.length;
+    const runTotal = activeQueueRecords.length;
+    let processed = resuming ? window.StudentFlowQueue.getState().currentIndex : 0;
+    const initialRemaining = remainingRecords().length;
+    processCount.textContent = `${initialRemaining} / ${runTotal}`;
+    processFill.style.width = resuming ? `${Math.round((processed / Math.max(1, runTotal)) * 100)}%` : "0%";
+    processMessage.textContent = resuming ? "Menyambung pemprosesan..." : "Memulakan carian murid yang belum dijumpai...";
+    persistenceChain = Promise.resolve();
 
     try {
       const result = await window.StudentFlowQueue.start(
-        savedSession.records,
+        activeQueueRecords,
         savedSession.targetClass,
         {
           onEvent(event) {
             if (event.type === "record_started") {
-              processMessage.textContent = `Memproses ${event.index + 1} daripada ${total}: ${event.name || "Murid"}`;
+              processMessage.textContent = `Memproses ${event.index + 1} daripada ${runTotal}: ${event.name || "Murid"}`;
             } else if (event.type === "record_finished") {
-              const completed = event.index + 1;
-              processCount.textContent = `${completed} / ${total}`;
-              processFill.style.width = `${Math.round((completed / total) * 100)}%`;
+              processed = Math.max(processed, event.index + 1);
+              const sourceIndex = event.sourceIndex;
               const report = event.report || {};
+              if (Number.isInteger(sourceIndex) && savedSession.records[sourceIndex]) {
+                savedSession.records[sourceIndex].status = report.status === "staged" ? "DIJUMPAI" : "BELUM DIJUMPAI";
+                void persistSession().catch((error) => {
+                  processMessage.textContent = "Amaran: status gagal disimpan. " + String(error?.message || error);
+                });
+              }
+              const remaining = remainingRecords().length;
+              updateProgress(remaining, runTotal, processed);
               processMessage.textContent = report.status === "staged"
-                ? `Rekod ${completed}: checkbox berjaya ditandakan.`
-                : `Rekod ${completed}: ${report.status || "failed"}${report.reason ? " — " + report.reason : ""}`;
+                ? `Rekod ${event.index + 1}: murid berjaya dijumpai dan disahkan.`
+                : `Rekod ${event.index + 1}: ${report.status || "failed"}${report.reason ? " — " + report.reason : ""}`;
             }
           }
         },
         { resume: resuming }
       );
 
+      await persistenceChain;
       if (result.status === "finished") {
         queuePaused = false;
-        processCount.textContent = `${total} / ${total}`;
-        processFill.style.width = "100%";
-        const staged = result.reports.filter((item) => item.status === "staged").length;
-        const skipped = result.reports.filter((item) => item.status === "skipped").length;
-        const notFound = result.reports.filter((item) => item.status === "not_found").length;
-        const ambiguous = result.reports.filter((item) => item.status === "ambiguous").length;
-        const failed = result.reports.filter((item) => item.status === "failed").length;
-        processMessage.textContent = `Selesai. Ditanda: ${staged} | Skip: ${skipped} | Tiada: ${notFound} | Ambigu: ${ambiguous} | Ralat: ${failed}. Semak pilihan sebelum tekan TETAPAN KELAS.`;
+        activeQueueRecords = null;
+        const remaining = remainingRecords().length;
+        updateProgress(remaining, runTotal, runTotal);
+        if (remaining === 0) {
+          processMessage.textContent = "Selesai. Semua murid berjaya dijumpai sepadan. Semak pilihan sebelum tekan TETAPAN KELAS.";
+        } else {
+          processRun.textContent = "↻ ULANG";
+          processMessage.textContent = `Carian selesai. ${remaining} murid masih belum dijumpai. Tekan ULANG untuk cuba semula.`;
+        }
       } else if (result.status === "paused") {
         queuePaused = true;
-        processMessage.textContent = `Dijeda. ${result.reports.filter((item) => item.status !== "pending").length} daripada ${total} rekod selesai. Tekan SAMBUNG untuk meneruskan.`;
+        processRun.textContent = "▶ SAMBUNG";
+        processMessage.textContent = "Dijeda selepas rekod semasa. Tekan SAMBUNG untuk meneruskan.";
       } else {
-        processMessage.textContent = "Proses dihentikan. Semak checkbox yang telah ditandakan sebelum tindakan seterusnya.";
+        queuePaused = false;
+        activeQueueRecords = null;
+        processRun.textContent = "↻ ULANG";
+        processMessage.textContent = "Proses dihentikan. Rekod yang belum dijumpai boleh dicuba semula dengan ULANG.";
       }
     } catch (error) {
       processMessage.textContent = `Proses tergendala: ${String(error?.message || error)}`;
+      queuePaused = false;
+      activeQueueRecords = null;
     } finally {
       isProcessing = false;
       processPause.disabled = true;
-      processRun.disabled = true;
-      processRun.textContent = queuePaused ? "▶ SAMBUNG" : "▶ MULA";
-      updateProcessAvailability();
-      if (!queuePaused && processRun.textContent === "▶ MULA" && window.StudentFlowQueue?.getState().currentIndex >= savedSession.records.length) {
+      if (isComplete) {
+        processRun.textContent = "✓ SELESAI";
         processRun.disabled = true;
-        processRun.textContent = "SELESAI";
+      } else {
+        processRun.disabled = !isReady;
+        if (!queuePaused && activeQueueRecords === null) processRun.textContent = "↻ ULANG";
       }
+      updateProcessAvailability();
     }
   });
 
