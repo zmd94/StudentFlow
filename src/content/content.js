@@ -34,7 +34,7 @@
     '<section class="panel" aria-label="StudentFlow">',
     '<div class="header" id="drag-handle"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="settings-button" type="button" aria-label="Buka tetapan" title="Tetapan">⚙</button><button class="min" id="min-button" type="button" aria-label="Minimakan panel" title="Minimakan">−</button></div></div>',
     '<div class="body"><p class="intro">Pilih elemen MOEIS untuk mengenal pasti textbox, butang, checkbox atau dropdown.</p>',
-    '<div class="actions"><button class="pick" id="pick-button" type="button">PILIH ELEMEN</button></div>',
+    '<div class="actions"><button class="pick" id="pick-button" type="button">PILIH ELEMEN</button><button class="start" id="start-button" type="button" disabled>MULA</button></div>',
     '<div class="status" id="status" role="status" aria-live="polite">Sedia. Automasi rekod belum diaktifkan.</div>',
     '<div class="details" id="details"><strong>Elemen dikenal pasti</strong><pre id="details-text"></pre></div>',
     '<div class="foot"><span class="version">v0.1.0</span></div></div></section>',
@@ -45,6 +45,33 @@
   const status = $("#status");
   const details = $("#details");
   const detailsText = $("#details-text");
+  const startButton = $("#start-button");
+
+  async function refreshStartAvailability() {
+    try {
+      const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
+      const settings = saved.studentFlowSettings;
+      const session = saved.studentFlowSession;
+      const ready = Boolean(settings?.targetClass?.trim() && session?.ready && session?.records?.length && session.targetClass === settings.targetClass);
+      startButton.disabled = !ready;
+      status.textContent = ready
+        ? `Sedia. ${session.records.length} rekod murid dan kelas ${settings.targetClass} telah disimpan.`
+        : "Simpan data yang lulus semakan dan nama kelas di Tetapan untuk mengaktifkan MULA.";
+    } catch {
+      startButton.disabled = true;
+      status.textContent = "Status tetapan tidak dapat dibaca. Buka semula Tetapan StudentFlow.";
+    }
+  }
+
+  refreshStartAvailability();
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && (changes.studentFlowSettings || changes.studentFlowSession)) refreshStartAvailability();
+  });
+
+  startButton.addEventListener("click", () => {
+    if (startButton.disabled) return;
+    status.textContent = "Data dan kelas telah disahkan. Enjin pengisian automatik belum disambungkan; langkah seterusnya ialah membangunkan proses MULA.";
+  });
 
   $("#pick-button").addEventListener("click", () => {
     if (!window.StudentFlowElementPicker) {
