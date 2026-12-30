@@ -58,6 +58,7 @@
   const processPause = $("#process-pause");
   let savedSession = null;
   let hasValidSession = false;
+  let elementPickerEnabled = false;
   let isModalReady = false;
   let isProcessing = false;
   let isReady = false;
@@ -87,7 +88,11 @@
     const detected = detectStudentModal();
     isModalReady = detected.modalOpen && detected.tableReady;
     isReady = Boolean(isModalReady && hasValidSession);
-    if (!detected.modalOpen) {
+    if (!hasValidSession) {
+      processReadiness.textContent = "● Tiada Dataset";
+      processReadiness.className = "ready waiting";
+      processMessage.textContent = "Muat naik dan sahkan data murid melalui Tetapan StudentFlow.";
+    } else if (!detected.modalOpen) {
       processReadiness.textContent = "● Menunggu modal";
       processReadiness.className = "ready unavailable";
       processMessage.textContent = "Buka modal TETAPAN MURID untuk mengaktifkan proses.";
@@ -136,9 +141,10 @@
 
   async function refreshStartAvailability() {
     try {
-      const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession"]);
+      const saved = await chrome.storage.local.get(["studentFlowSettings", "studentFlowSession", "studentFlowElementPickerEnabled"]);
       const settings = saved.studentFlowSettings;
       const session = saved.studentFlowSession;
+      elementPickerEnabled = saved.studentFlowElementPickerEnabled === true;
       hasValidSession = isValidStoredSession(settings, session);
       savedSession = hasValidSession ? session : null;
       const remaining = hasValidSession ? session.records.filter((record) => record.status !== "DIJUMPAI").length : 0;
@@ -147,18 +153,13 @@
       processFill.style.width = isComplete ? "100%" : "0%";
       processRun.textContent = isComplete ? "✓ SELESAI" : (hasValidSession && session.records.some((record) => record.status === "BELUM DIJUMPAI" || record.status === "DIJUMPAI") ? "↻ ULANG" : "▶ MULA");
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
-      if (hasValidSession) {
-        processPanel.classList.add("visible");
-        processPanel.style.display = "";
-        $(".panel").style.display = "none";
-        host.classList.remove("hidden");
-        host.style.width = "min(310px,calc(100vw - 24px))";
-      } else {
-        processPanel.classList.remove("visible");
-        processPanel.style.display = "none";
-        $(".panel").style.display = "";
-        activateElementPicker();
-      }
+      processPanel.classList.add("visible");
+      processPanel.style.display = elementPickerEnabled ? "none" : "";
+      $(".panel").style.display = elementPickerEnabled ? "" : "none";
+      host.classList.remove("hidden");
+      host.style.width = "min(310px,calc(100vw - 24px))";
+      if (elementPickerEnabled) activateElementPicker();
+      else if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
       updateProcessAvailability();
     } catch {
       hasValidSession = false;
@@ -187,14 +188,19 @@
 
   refreshStartAvailability();
   chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "local" && (changes.studentFlowSettings || (changes.studentFlowSession && !isProcessing))) refreshStartAvailability();
+    if (areaName === "local" && (
+      changes.studentFlowSettings ||
+      changes.studentFlowElementPickerEnabled ||
+      (changes.studentFlowSession && !isProcessing)
+    )) refreshStartAvailability();
   });
 
 
   function closeProcessPanel() {
-    processPanel.classList.remove("visible");
-    $(".panel").style.display = "";
-    activateElementPicker();
+    processPanel.classList.add("visible");
+    processPanel.style.display = elementPickerEnabled ? "none" : "";
+    $(".panel").style.display = elementPickerEnabled ? "" : "none";
+    if (elementPickerEnabled) activateElementPicker();
   }
   $("#process-close").addEventListener("click", closeProcessPanel);
   $("#process-min").addEventListener("click", () => {
@@ -361,6 +367,10 @@
   });
 
   function activateElementPicker() {
+    if (!elementPickerEnabled) {
+      if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
+      return;
+    }
     if (!window.StudentFlowElementPicker) {
       status.classList.remove("hidden");
       status.textContent = "Element Picker tidak berjaya dimuatkan.";
