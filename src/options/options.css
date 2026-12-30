@@ -49,3 +49,22 @@ select:disabled,input:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allow
 .validation-summary.success{border:1px solid #b7e4c7;background:#effaf2;color:#176534}
 .validation-summary.warning{border:1px solid #f3d18a;background:#fff9e9;color:#80530b}
 .validation-summary.error{border:1px solid #f0b8b8;background:#fff2f2;color:#9b2525}
+
+
+/* Modern student data preview table */
+#preview-section .section-heading{margin-bottom:12px}
+#preview-section .section-heading h2{color:#173b72;letter-spacing:.25px}
+#preview-summary{display:flex;align-items:center;gap:7px;margin:0 0 14px;padding:10px 12px;border:1px solid #dbeafe;border-radius:9px;background:#f5f9ff;color:#315b8d;font-size:11px;font-weight:600}
+.table-wrap{width:100%;max-height:440px;overflow:auto;border:1px solid #dce5f0;border-radius:11px;background:#fff;scrollbar-width:thin;scrollbar-color:#c5d2e2 #f5f7fa}
+#preview-table{width:100%;min-width:500px;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:12px}
+#preview-table thead th{position:sticky;top:0;z-index:1;padding:13px 15px;background:#edf3fb;color:#385477;border-bottom:1px solid #d5e0ee;text-align:left;font-size:10px;font-weight:800;letter-spacing:.65px;white-space:nowrap}
+#preview-table thead th:first-child{width:76px;text-align:center}
+#preview-table thead th:last-child{width:190px}
+#preview-table tbody td{padding:12px 15px;border-bottom:1px solid #edf1f6;color:#344256;line-height:1.5;vertical-align:middle}
+#preview-table tbody tr:nth-child(even){background:#f9fbfe}
+#preview-table tbody tr:hover{background:#eef5ff}
+#preview-table tbody tr:last-child td{border-bottom:0}
+#preview-table tbody td:first-child{color:#718096;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+#preview-table tbody td:nth-child(2){color:#1e293b;font-weight:600}
+#preview-table tbody td:last-child{color:#52657d;font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+@media(max-width:600px){#preview-table{min-width:440px}.table-wrap{max-height:380px}#preview-table thead th,#preview-table tbody td{padding:11px 12px}}
