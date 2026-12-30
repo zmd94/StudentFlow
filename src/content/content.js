@@ -28,19 +28,17 @@
     ".status{margin:0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12px}",
     ".details{display:none;margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}",
     ".details.visible{display:block}.details strong{display:block;margin-bottom:5px}.details pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,monospace;color:#334155}",
-    ".mini{display:none;width:52px;height:52px;padding:0;border-radius:50%;background:#173b72;color:#fff;box-shadow:0 5px 18px rgba(15,23,42,.3);font-size:13px;font-weight:700}",
-    ".process-panel{display:none;overflow:hidden;border:1px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.24);color:#172033;font:14px/1.4 Inter,Arial,sans-serif}",
+        ".process-panel{display:none;overflow:hidden;border:1px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.24);color:#172033;font:14px/1.4 Inter,Arial,sans-serif}",
     ".process-panel.visible{display:block}.process-panel .header{cursor:grab}.process-body{padding:15px}.process-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}.class-name{min-width:0;color:#173b72;font-size:12px;font-weight:800;overflow-wrap:anywhere}.ready{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 9px;border-radius:20px;background:#eaf8ef;color:#18733a;font-size:11px;font-weight:700}.progress-label{margin:0;color:#64748b;font-size:11px;font-weight:650}.progress-count{margin:2px 0 8px;color:#173b72;font-size:30px;font-weight:800;letter-spacing:-1px}.progress-track{height:7px;overflow:hidden;border-radius:8px;background:#e8edf4}.progress-fill{width:0;height:100%;border-radius:8px;background:#1769d2;transition:width .2s}.process-message{min-height:36px;margin:12px 0;color:#475569;font-size:12px}.process-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.process-actions button{min-height:39px}.run{background:#1769d2;color:#fff}.pause{background:#e9eef5;color:#334155}.process-actions button:disabled{cursor:not-allowed;opacity:1;background:#e5e7eb;color:#9ca3af;filter:grayscale(1);box-shadow:none}.process-status{margin:11px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:11px}.close{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}",
-    ":host(.hidden) .panel{display:none}:host(.hidden) .mini{display:block}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#64748b;font-size:10px}.version{margin-left:auto;color:#64748b;font-size:10px;font-weight:500}",
+    ".foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#64748b;font-size:10px}.version{margin-left:auto;color:#64748b;font-size:10px;font-weight:500}",
     "</style>",
     '<section class="panel" aria-label="StudentFlow" style="display:none">',
-    '<div class="header" id="drag-handle"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="settings-button" type="button" aria-label="Buka tetapan" title="Tetapan">⚙</button><button class="min" id="min-button" type="button" aria-label="Minimakan panel" title="Minimakan">−</button></div></div>',
+    '<div class="header" id="drag-handle"><span class="title">ElementPicker</span><div class="header-controls"><button class="gear" id="settings-button" type="button" aria-label="Buka tetapan" title="Tetapan">⚙</button></div></div>',
     '<div class="body"><div class="status" id="status" role="status" aria-live="polite">Mod pemilihan aktif. Sentuh satu elemen pada halaman MOEIS.</div>',
     '<div class="details" id="details"><pre id="details-text"></pre></div>',
     '<div class="actions"><button class="pick" id="pick-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>SEMULA</button></div>',
     '<div class="foot"><span class="version">v0.1.0</span></div></div></section>',
-    '<button class="mini" id="restore-button" type="button" aria-label="Buka StudentFlow">SF</button>',
-    '<section class="process-panel visible" id="process-panel" aria-label="StudentFlow Proses"><div class="header" id="process-drag"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="process-settings" type="button" aria-label="Tetapan" title="Tetapan">⚙</button><button class="min" id="process-min" type="button" aria-label="Minimakan" title="Minimakan">−</button><button class="close" id="process-close" type="button" aria-label="Tutup tetingkap proses" title="Tutup" style="display:none">×</button></div></div><div class="process-body"><div class="process-topline"><span class="class-name" id="process-class">KELAS: —</span><span class="ready unavailable" id="process-readiness" role="status" aria-live="polite">● Menunggu modal</span></div><p class="progress-label">KEMAJUAN PROSES</p><div class="progress-count" id="progress-count">0 / 0</div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><p class="process-message" id="process-message">Menunggu arahan pengguna.</p><div class="process-actions"><button class="run" id="process-run" type="button" disabled>▶ MULA</button><button class="pause" id="process-pause" type="button" disabled>Ⅱ PAUSE</button></div></div></section>'
+    '<section class="process-panel visible" id="process-panel" aria-label="StudentFlow Proses"><div class="header" id="process-drag"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="process-settings" type="button" aria-label="Tetapan" title="Tetapan">⚙</button></div></div><div class="process-body"><div class="process-topline"><span class="class-name" id="process-class">KELAS: —</span><span class="ready unavailable" id="process-readiness" role="status" aria-live="polite">● Menunggu modal</span></div><p class="progress-label">KEMAJUAN PROSES</p><div class="progress-count" id="progress-count">0 / 0</div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><p class="process-message" id="process-message">Menunggu arahan pengguna.</p><div class="process-actions"><button class="run" id="process-run" type="button" disabled>▶ MULA</button><button class="pause" id="process-pause" type="button" disabled>Ⅱ PAUSE</button></div></div></section>'
   ].join("");
 
   const $ = (selector) => shadow.querySelector(selector);
@@ -65,6 +63,14 @@
   let isComplete = false;
   let pickerActive = false;
   let availabilityTimer = null;
+
+  function applyPanelVisibility() {
+    const showPicker = elementPickerEnabled === true;
+    $(".panel").style.display = showPicker ? "block" : "none";
+    processPanel.style.display = showPicker ? "none" : "block";
+    if (showPicker) activateElementPicker();
+    else if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
+  }
 
   function isVisible(element) {
     if (!element || !element.isConnected || element.getClientRects().length === 0) return false;
@@ -145,7 +151,6 @@
       const settings = saved.studentFlowSettings;
       const session = saved.studentFlowSession;
       elementPickerEnabled = saved.studentFlowElementPickerEnabled === true;
-      $("#process-close").style.display = elementPickerEnabled ? "" : "none";
       hasValidSession = isValidStoredSession(settings, session);
       savedSession = hasValidSession ? session : null;
       const remaining = hasValidSession ? session.records.filter((record) => record.status !== "DIJUMPAI").length : 0;
@@ -155,12 +160,7 @@
       processRun.textContent = isComplete ? "✓ SELESAI" : (hasValidSession && session.records.some((record) => record.status === "BELUM DIJUMPAI" || record.status === "DIJUMPAI") ? "↻ ULANG" : "▶ MULA");
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       processPanel.classList.add("visible");
-      processPanel.style.display = elementPickerEnabled ? "none" : "";
-      $(".panel").style.display = elementPickerEnabled ? "" : "none";
-      host.classList.remove("hidden");
-      host.style.width = "min(310px,calc(100vw - 24px))";
-      if (elementPickerEnabled) activateElementPicker();
-      else if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
+      applyPanelVisibility();
       updateProcessAvailability();
     } catch {
       hasValidSession = false;
@@ -197,18 +197,6 @@
   });
 
 
-  function closeProcessPanel() {
-    processPanel.classList.add("visible");
-    processPanel.style.display = elementPickerEnabled ? "none" : "";
-    $(".panel").style.display = elementPickerEnabled ? "" : "none";
-    if (elementPickerEnabled) activateElementPicker();
-  }
-  $("#process-close").addEventListener("click", closeProcessPanel);
-  $("#process-min").addEventListener("click", () => {
-    processPanel.style.display = "none";
-    const mini = $("#restore-button");
-    mini.style.display = "block";
-  });
   $("#process-settings").addEventListener("click", () => {
     chrome.runtime.sendMessage({ type: "STUDENTFLOW_OPEN_OPTIONS" }, (response) => {
       if (chrome.runtime.lastError || !response?.ok) processMessage.textContent = "Status: Tetapan tidak dapat dibuka. Cuba semula.";
@@ -415,13 +403,7 @@
       }
     });
   });
-  $("#min-button").addEventListener("click", () => {
-    host.classList.add("hidden");
-    host.style.width = "52px";
-  });
-
   let drag = null;
-  let suppressRestoreClick = false;
   function startDrag(event, handle, isMini = false) {
     if (!isMini && event.target.closest("button")) return;
     const rect = host.getBoundingClientRect();
@@ -431,10 +413,8 @@
       offsetY: event.clientY - rect.top,
       startX: event.clientX,
       startY: event.clientY,
-      isMini,
       moved: false
     };
-    if (isMini) suppressRestoreClick = false;
     handle.setPointerCapture(event.pointerId);
     host.style.left = rect.left + "px";
     host.style.top = rect.top + "px";
@@ -446,7 +426,6 @@
     if (!drag || event.pointerId !== drag.pointerId) return;
     if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 4) {
       drag.moved = true;
-      if (drag.isMini) suppressRestoreClick = true;
     }
     const maxLeft = Math.max(0, window.innerWidth - host.offsetWidth);
     const maxTop = Math.max(0, window.innerHeight - host.offsetHeight);
@@ -459,33 +438,13 @@
   }
 
   const dragHandle = $("#drag-handle");
-  const miniHandle = $("#restore-button");
   const processDrag = $("#process-drag");
-  for (const handle of [dragHandle, miniHandle, processDrag]) {
-    handle.addEventListener("pointerdown", (event) => startDrag(event, handle, handle === miniHandle));
+  for (const handle of [dragHandle, processDrag]) {
+    handle.addEventListener("pointerdown", (event) => startDrag(event, handle));
     handle.addEventListener("pointermove", moveDrag);
     handle.addEventListener("pointerup", endDrag);
     handle.addEventListener("pointercancel", endDrag);
   }
-
-  miniHandle.addEventListener("click", async () => {
-    if (suppressRestoreClick) { suppressRestoreClick = false; return; }
-    try {
-      const saved = await chrome.storage.local.get("studentFlowElementPickerEnabled");
-      elementPickerEnabled = saved.studentFlowElementPickerEnabled === true;
-    } catch {
-      elementPickerEnabled = false;
-    }
-    miniHandle.style.display = "none";
-    host.classList.remove("hidden");
-    host.style.width = "min(310px,calc(100vw - 24px))";
-    processPanel.classList.add("visible");
-    processPanel.style.display = elementPickerEnabled ? "none" : "block";
-    $(".panel").style.display = elementPickerEnabled ? "block" : "none";
-    $("#process-close").style.display = elementPickerEnabled ? "" : "none";
-    if (elementPickerEnabled) activateElementPicker();
-    else if (window.StudentFlowElementPicker) window.StudentFlowElementPicker.stop();
-  });
 
   window.addEventListener("resize", () => {
     if (!host.isConnected || host.classList.contains("hidden")) return;
