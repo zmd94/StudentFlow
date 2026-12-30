@@ -5,6 +5,9 @@ All notable project changes will be recorded here.
 ## Unreleased
 
 ### Added
+- Added a STATUS column to PRATONTON DATA with BELUM BERMULA, DIJUMPAI, and BELUM DIJUMPAI states.
+- Persisted each student's matching status and made ULANG retry only unresolved records.
+- Updated floating-panel progress to show 0 / 0 and disable SELESAI and PAUSE when every student is found.
 - Established the StudentFlow project and confirmed the MOEIS target origin.
 - Defined the MOEIS staging workflow and manual final-submit rule.
 - Added the reusable Element Picker module.
