@@ -29,6 +29,8 @@
     ".details{display:none;margin-top:10px;padding:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px}",
     ".details.visible{display:block}.details strong{display:block;margin-bottom:5px}.details pre{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 ui-monospace,monospace;color:#334155}",
     ".mini{display:none;width:52px;height:52px;padding:0;border-radius:50%;background:#173b72;color:#fff;box-shadow:0 5px 18px rgba(15,23,42,.3);font-size:13px;font-weight:700}",
+    ".process-panel{display:none;overflow:hidden;border:1px solid #cbd5e1;border-radius:14px;background:#fff;box-shadow:0 8px 28px rgba(15,23,42,.24);color:#172033;font:14px/1.4 Inter,Arial,sans-serif}",
+    ".process-panel.visible{display:block}.process-panel .header{cursor:grab}.process-body{padding:15px}.ready{display:inline-flex;align-items:center;gap:6px;margin-bottom:12px;padding:5px 9px;border-radius:20px;background:#eaf8ef;color:#18733a;font-size:11px;font-weight:700}.progress-label{margin:0;color:#64748b;font-size:11px;font-weight:650}.progress-count{margin:2px 0 8px;color:#173b72;font-size:30px;font-weight:800;letter-spacing:-1px}.progress-track{height:7px;overflow:hidden;border-radius:8px;background:#e8edf4}.progress-fill{width:0;height:100%;border-radius:8px;background:#1769d2;transition:width .2s}.process-message{min-height:36px;margin:12px 0;color:#475569;font-size:12px}.process-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.process-actions button{min-height:39px}.run{background:#1769d2;color:#fff}.pause{background:#e9eef5;color:#334155}.process-status{margin:11px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:11px}.close{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}"
     ":host(.hidden) .panel{display:none}:host(.hidden) .mini{display:block}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#64748b;font-size:10px}.version{margin-left:auto;color:#64748b;font-size:10px;font-weight:500}",
     "</style>",
     '<section class="panel" aria-label="StudentFlow">',
@@ -38,7 +40,8 @@
     '<div class="status" id="status" role="status" aria-live="polite">Sedia. Automasi rekod belum diaktifkan.</div>',
     '<div class="details" id="details"><strong>Elemen dikenal pasti</strong><pre id="details-text"></pre></div>',
     '<div class="foot"><span class="version">v0.1.0</span></div></div></section>',
-    '<button class="mini" id="restore-button" type="button" aria-label="Buka StudentFlow">SF</button>'
+    '<button class="mini" id="restore-button" type="button" aria-label="Buka StudentFlow">SF</button>',
+    '<section class="process-panel" id="process-panel" aria-label="StudentFlow Proses"><div class="header" id="process-drag"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="process-settings" type="button" aria-label="Tetapan" title="Tetapan">⚙</button><button class="min" id="process-min" type="button" aria-label="Minimakan" title="Minimakan">−</button><button class="close" id="process-close" type="button" aria-label="Tutup tetingkap proses" title="Tutup">×</button></div></div><div class="process-body"><span class="ready">● Sedia</span><p class="progress-label">KEMAJUAN PROSES</p><div class="progress-count" id="progress-count">0 / 0</div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><p class="process-message" id="process-message">Menunggu arahan pengguna.</p><div class="process-actions"><button class="run" id="process-run" type="button">▶ PROSES</button><button class="pause" id="process-pause" type="button" disabled>Ⅱ PAUSE</button></div><p class="process-status" id="process-status" role="status" aria-live="polite">Status: Menunggu untuk dimulakan.</p></div></section>'
   ].join("");
 
   const $ = (selector) => shadow.querySelector(selector);
@@ -46,6 +49,11 @@
   const details = $("#details");
   const detailsText = $("#details-text");
   const startButton = $("#start-button");
+  const processPanel = $("#process-panel");
+  const processCount = $("#progress-count");
+  const processMessage = $("#process-message");
+  const processStatus = $("#process-status");
+  let savedSession = null;
 
   async function refreshStartAvailability() {
     try {
@@ -70,7 +78,32 @@
 
   startButton.addEventListener("click", () => {
     if (startButton.disabled) return;
-    status.textContent = "Data dan kelas telah disahkan. Enjin pengisian automatik belum disambungkan; langkah seterusnya ialah membangunkan proses MULA.";
+    status.textContent = "Tetingkap PROSES telah disediakan. Gunakan PROSES pada tetingkap tersebut.";
+  });
+
+  function closeProcessPanel() {
+    processPanel.classList.remove("visible");
+    host.querySelector(".panel").style.display = "";
+    status.textContent = "Tetingkap PROSES ditutup. PILIH ELEMEN dipaparkan semula.";
+  }
+  $("#process-close").addEventListener("click", closeProcessPanel);
+  $("#process-min").addEventListener("click", () => {
+    processPanel.style.display = "none";
+    const mini = $("#restore-button");
+    mini.style.display = "block";
+  });
+  $("#process-settings").addEventListener("click", () => {
+    chrome.runtime.sendMessage({ type: "STUDENTFLOW_OPEN_OPTIONS" }, (response) => {
+      if (chrome.runtime.lastError || !response?.ok) processStatus.textContent = "Status: Tetapan tidak dapat dibuka. Cuba semula.";
+    });
+  });
+  $("#process-run").addEventListener("click", () => {
+    if (!savedSession?.records?.length) return;
+    processStatus.textContent = "Status: Enjin automasi belum disambungkan. Tiada tindakan dibuat pada MOEIS.";
+    processMessage.textContent = "Data telah disimpan. Automasi carian dan pemilihan memerlukan pengesahan aliran DOM sebelum dijalankan.";
+  });
+  $("#process-pause").addEventListener("click", () => {
+    processStatus.textContent = "Status: Tiada proses automasi sedang berjalan.";
   });
 
   $("#pick-button").addEventListener("click", () => {
@@ -153,7 +186,8 @@
 
   const dragHandle = $("#drag-handle");
   const miniHandle = $("#restore-button");
-  for (const handle of [dragHandle, miniHandle]) {
+  const processDrag = $("#process-drag");
+  for (const handle of [dragHandle, miniHandle, processDrag]) {
     handle.addEventListener("pointerdown", (event) => startDrag(event, handle, handle === miniHandle));
     handle.addEventListener("pointermove", moveDrag);
     handle.addEventListener("pointerup", endDrag);
@@ -161,12 +195,10 @@
   }
 
   miniHandle.addEventListener("click", () => {
-    if (suppressRestoreClick) {
-      suppressRestoreClick = false;
-      return;
-    }
+    if (suppressRestoreClick) { suppressRestoreClick = false; return; }
     host.classList.remove("hidden");
     host.style.width = "min(310px,calc(100vw - 24px))";
+    if (processPanel.classList.contains("visible")) processPanel.style.display = "";
   });
 
   window.addEventListener("resize", () => {
