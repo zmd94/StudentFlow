@@ -145,7 +145,7 @@
       isComplete = Boolean(hasValidSession && remaining === 0);
       processCount.textContent = isComplete ? "0 / 0" : `${remaining} / ${remaining}`;
       processFill.style.width = isComplete ? "100%" : "0%";
-      processRun.textContent = isComplete ? "✓ SELESAI" : (session.records.some((record) => record.status === "BELUM DIJUMPAI" || record.status === "DIJUMPAI") ? "↻ ULANG" : "▶ MULA");
+      processRun.textContent = isComplete ? "✓ SELESAI" : (hasValidSession && session.records.some((record) => record.status === "BELUM DIJUMPAI" || record.status === "DIJUMPAI") ? "↻ ULANG" : "▶ MULA");
       processClass.textContent = `KELAS: ${hasValidSession ? settings.targetClass.trim() : "—"}`;
       if (hasValidSession) {
         processPanel.classList.add("visible");
@@ -221,7 +221,7 @@
       ...savedSession,
       records: savedSession.records.map((record) => ({ ...record }))
     };
-    persistenceChain = persistenceChain.then(() => chrome.storage.local.set({ studentFlowSession: snapshot }));
+    persistenceChain = persistenceChain.catch(() => {}).then(() => chrome.storage.local.set({ studentFlowSession: snapshot }));
     await persistenceChain;
   }
 
