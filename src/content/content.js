@@ -22,7 +22,7 @@
     ".header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;color:#fff;background:#173b72;font-weight:700;cursor:grab;touch-action:none;user-select:none}",
     ".header:active{cursor:grabbing}.title{font-size:13px;font-weight:700;letter-spacing:.1px}",
     ".body{padding:13px}",
-    ".actions{display:flex;justify-content:flex-start;margin-top:10px}button{min-height:40px;border:0;border-radius:9px;padding:9px 12px;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer;touch-action:manipulation}",
+    ".actions{display:none;justify-content:flex-start;margin-top:10px}.actions.visible{display:flex}.status.hidden{display:none}button{min-height:40px;border:0;border-radius:9px;padding:9px 12px;font:600 13px/1 Inter,Arial,sans-serif;cursor:pointer;touch-action:manipulation}",
     "button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.pick{flex:1;background:#1769d2;color:#fff}",
     ".header-controls{display:flex;align-items:center;gap:6px}.pick{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;width:auto;min-width:0;padding:10px 15px;background:#1769d2;color:#fff}.pick svg{width:16px;height:16px;flex:0 0 16px}.gear{display:grid;place-items:center;width:28px;min-width:28px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-family:Arial,sans-serif;font-size:19px;font-weight:400;line-height:1}.min{display:grid;place-items:center;width:26px;min-width:26px;min-height:26px;height:26px;padding:0;border-radius:7px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:400;line-height:1}",
     ".status{margin:12px 0 0;padding:9px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-size:12px}",
@@ -35,8 +35,8 @@
     "</style>",
     '<section class="panel" aria-label="StudentFlow">',
     '<div class="header" id="drag-handle"><span class="title">StudentFlow</span><div class="header-controls"><button class="gear" id="settings-button" type="button" aria-label="Buka tetapan" title="Tetapan">⚙</button><button class="min" id="min-button" type="button" aria-label="Minimakan panel" title="Minimakan">−</button></div></div>',
-    '<div class="body"><div class="status" id="status" role="status" aria-live="polite">Sedia. Automasi rekod belum diaktifkan.</div>',
-    '<div class="actions"><button class="pick" id="pick-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>PILIH</button></div>',
+    '<div class="body"><div class="status" id="status" role="status" aria-live="polite">Mod pemilihan aktif. Sentuh satu elemen pada halaman MOEIS.</div>',
+    '<div class="actions"><button class="pick" id="pick-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>SEMULA</button></div>',
     '<div class="details" id="details"><pre id="details-text"></pre></div>',
     '<div class="foot"><span class="version">v0.1.0</span></div></div></section>',
     '<button class="mini" id="restore-button" type="button" aria-label="Buka StudentFlow">SF</button>',
@@ -53,6 +53,7 @@
   const processStatus = $("#process-message");
   const processClass = $("#process-class");
   let savedSession = null;
+  let pickerActive = false;
 
   async function refreshStartAvailability() {
     try {
@@ -75,7 +76,7 @@
         processPanel.classList.remove("visible");
         processPanel.style.display = "none";
         $(".panel").style.display = "";
-        status.textContent = "Simpan data yang lulus semakan dan nama kelas di Tetapan untuk mengaktifkan MULA.";
+        activateElementPicker();
       }
     } catch {
       status.textContent = "Status tetapan tidak dapat dibaca. Buka semula Tetapan StudentFlow.";
@@ -91,7 +92,7 @@
   function closeProcessPanel() {
     processPanel.classList.remove("visible");
     $(".panel").style.display = "";
-    status.textContent = "Tetingkap PROSES ditutup. PILIH ELEMEN dipaparkan semula.";
+    activateElementPicker();
   }
   $("#process-close").addEventListener("click", closeProcessPanel);
   $("#process-min").addEventListener("click", () => {
@@ -112,13 +113,18 @@
     processStatus.textContent = "Status: Tiada proses automasi sedang berjalan.";
   });
 
-  $("#pick-button").addEventListener("click", () => {
+  function activateElementPicker() {
     if (!window.StudentFlowElementPicker) {
+      status.classList.remove("hidden");
       status.textContent = "Element Picker tidak berjaya dimuatkan.";
+      $(".actions").classList.remove("visible");
       return;
     }
     details.classList.remove("visible");
+    $(".actions").classList.remove("visible");
+    status.classList.remove("hidden");
     status.textContent = "Mod pemilihan aktif. Sentuh satu elemen pada halaman MOEIS.";
+    pickerActive = true;
     window.StudentFlowElementPicker.start({
       excludeRoot: host,
       onSelect(info) {
@@ -130,12 +136,16 @@
           selector: info.selector,
           konteksBaris: info.rowContext
         };
+        pickerActive = false;
         detailsText.textContent = JSON.stringify(summary, null, 2);
         details.classList.add("visible");
-        status.textContent = "Elemen berjaya dikenal pasti. Semak maklumat sebelum digunakan.";
+        status.classList.add("hidden");
+        $(".actions").classList.add("visible");
       }
     });
-  });
+  }
+
+  $("#pick-button").addEventListener("click", activateElementPicker);
 
   $("#settings-button").addEventListener("click", (event) => {
     event.preventDefault();
